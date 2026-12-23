@@ -1,64 +1,85 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#07111f">
-<title>Pro or Not? — 60-second esports skill check</title>
+<meta name="theme-color" content="#05080f">
+<title>Pro or Not? — esports skill check</title>
 <meta name="description" content="A 60-second booth mini game: reflexes, aim and call memory, scored against a pro benchmark with a daily leaderboard and a shareable QR score card.">
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
 <div id="app">
+
   <!-- ATTRACT -->
   <section id="s-attract" class="screen">
-    <div class="attract-grid">
-      <div class="attract-left">
-        <p class="eyebrow" data-i18n="eyebrow">60-second esports skill check</p>
-        <h1 class="title">PRO<br><span>OR NOT?</span></h1>
-        <ol class="steps">
-          <li><b>1</b><span data-i18n="step1">Reflexes</span></li>
-          <li><b>2</b><span data-i18n="step2">Aim</span></li>
-          <li><b>3</b><span data-i18n="step3">Call memory</span></li>
-        </ol>
-        <button id="btn-play" class="cta" data-i18n="play">TAP TO PLAY</button>
-        <button id="btn-duel" class="cta ghost" data-i18n="duel">2-PLAYER DUEL</button>
+    <div class="lang" role="group" aria-label="Language">
+      <button data-lang="es">ES</button><button data-lang="en">EN</button>
+    </div>
+    <div class="attract">
+      <div class="hero">
+        <p class="chip"><i></i><span data-i18n="chip"></span></p>
+        <h1 class="headline" data-i18n-html="headline"></h1>
+        <p class="sub" data-i18n="sub"></p>
+        <div class="tests">
+          <div class="test"><span class="ico" data-icon="bolt"></span><div><b data-i18n="step1"></b><small data-i18n="step1d"></small></div></div>
+          <div class="test"><span class="ico" data-icon="cross"></span><div><b data-i18n="step2"></b><small data-i18n="step2d"></small></div></div>
+          <div class="test"><span class="ico" data-icon="arrows"></span><div><b data-i18n="step3"></b><small data-i18n="step3d"></small></div></div>
+        </div>
+        <div class="actions">
+          <button id="btn-play" class="btn primary"><span data-i18n="play"></span></button>
+          <button id="btn-duel" class="btn ghost"><span data-i18n="duel"></span></button>
+        </div>
         <p class="event" id="event-name"></p>
       </div>
-      <div class="attract-right">
-        <h2 data-i18n="today">TODAY'S TOP 10</h2>
+      <aside class="panel frame rank">
+        <header><span data-i18n="today"></span><em id="board-count"></em></header>
+        <div class="record" id="record"></div>
         <ol id="board" class="board"></ol>
-        <p class="pro-line"><span data-i18n="proline">Pro benchmark</span>: <b id="pro-score"></b></p>
-      </div>
+        <footer><span data-i18n="proline"></span><b id="pro-score"></b></footer>
+      </aside>
     </div>
   </section>
 
-  <!-- ROUND INTRO -->
+  <!-- ROUND INTRO / TUTORIAL -->
   <section id="s-intro" class="screen">
-    <p class="eyebrow" id="intro-step"></p>
-    <h2 class="big" id="intro-title"></h2>
-    <p class="lead" id="intro-text"></p>
-    <div class="count" id="intro-count">3</div>
+    <div class="intro">
+      <div class="intro-text">
+        <p class="chip"><i></i><span id="intro-step"></span></p>
+        <h2 class="round-title"><span id="intro-num"></span><b id="intro-title"></b></h2>
+        <p class="how" id="intro-text"></p>
+        <ul class="rules" id="intro-rules"></ul>
+        <button id="btn-ready" class="btn primary"><span data-i18n="ready"></span></button>
+      </div>
+      <div class="intro-demo panel frame" id="intro-demo"></div>
+    </div>
+    <div class="countdown" id="countdown"><b id="count-num">3</b></div>
   </section>
 
-  <!-- PLAY AREA (shared by all rounds) -->
+  <!-- PLAY AREA -->
   <section id="s-play" class="screen">
     <header class="hud">
-      <div class="hud-round" id="hud-round"></div>
+      <div class="hud-left"><span class="hud-round" id="hud-round"></span><span class="hud-tip" id="hud-tip"></span></div>
+      <div class="hud-right"><span class="hud-player" id="hud-player"></span><span class="hud-label" data-i18n="points"></span><b id="hud-points">0</b></div>
       <div class="hud-bar"><i id="hud-time"></i></div>
-      <div class="hud-score"><span id="hud-player"></span><b id="hud-points">0</b></div>
     </header>
-    <div id="stage" class="stage">
-      <div id="reflex" class="reflex"><div class="reflex-pad" id="reflex-pad"><span id="reflex-label"></span><small id="reflex-sub"></small></div></div>
-      <canvas id="aim" class="aim"></canvas>
+    <div id="stage" class="stage frame">
+      <div id="reflex" class="reflex">
+        <div class="reflex-pad" id="reflex-pad">
+          <span class="r-big" id="reflex-label"></span>
+          <span class="r-sub" id="reflex-sub"></span>
+        </div>
+        <div class="tries" id="tries"></div>
+      </div>
+      <div id="aimwrap" class="aimwrap"><canvas id="aim" class="aim"></canvas><div class="aim-count" id="aim-count"></div></div>
       <div id="memory" class="memory">
         <p class="mem-status" id="mem-status"></p>
         <div class="mem-seq" id="mem-seq"></div>
         <div class="pad4">
-          <button data-dir="up"    class="dir up"    aria-label="Up">▲</button>
-          <button data-dir="left"  class="dir left"  aria-label="Left">◀</button>
-          <button data-dir="right" class="dir right" aria-label="Right">▶</button>
-          <button data-dir="down"  class="dir down"  aria-label="Down">▼</button>
+          <button data-dir="up"    class="key up"    aria-label="Up"></button>
+          <button data-dir="left"  class="key left"  aria-label="Left"></button>
+          <button data-dir="down"  class="key down"  aria-label="Down"></button>
+          <button data-dir="right" class="key right" aria-label="Right"></button>
         </div>
       </div>
     </div>
@@ -66,69 +87,71 @@
 
   <!-- RESULTS -->
   <section id="s-results" class="screen">
-    <div class="res-grid">
+    <div class="results">
       <div class="res-main">
-        <p class="eyebrow" id="res-player"></p>
-        <h2 class="verdict" id="res-verdict"></h2>
-        <div class="total"><b id="res-total">0</b><span>/ 3000</span></div>
-        <p class="lead" id="res-rank"></p>
-        <ul class="breakdown" id="res-break"></ul>
+        <p class="chip"><i></i><span data-i18n="yourscore"></span></p>
+        <div class="score-line"><b id="res-total">0</b><span>/ 3.000</span></div>
+        <div class="tier" id="res-tier"></div>
+        <p class="res-msg" id="res-msg"></p>
+        <p class="res-pos" id="res-pos"></p>
+        <div class="stats" id="res-stats"></div>
       </div>
       <div class="res-side">
-        <div id="entry" class="entry">
-          <p data-i18n="initials">Enter your initials</p>
+        <div id="entry" class="panel frame entry">
+          <p class="side-title" data-i18n="initials"></p>
           <div class="slots" id="slots"></div>
-          <button id="btn-save" class="cta small" data-i18n="save">SAVE</button>
+          <button id="btn-save" class="btn primary small"><span data-i18n="save"></span></button>
         </div>
-        <div id="share" class="share">
+        <div id="share" class="panel frame share">
+          <p class="side-title" data-i18n="scan"></p>
           <div id="qr" class="qr"></div>
-          <p data-i18n="scan">Scan to keep your score card</p>
+          <p class="side-note" data-i18n="scan2"></p>
         </div>
-        <button id="btn-again" class="cta ghost small" data-i18n="again">PLAY AGAIN</button>
+        <button id="btn-again" class="btn ghost small"><span data-i18n="again"></span></button>
       </div>
     </div>
   </section>
 
   <!-- DUEL RESULTS -->
   <section id="s-duel" class="screen">
-    <p class="eyebrow" data-i18n="duelres">DUEL RESULT</p>
-    <h2 class="verdict" id="duel-winner"></h2>
+    <p class="chip"><i></i><span data-i18n="duelres"></span></p>
+    <h2 class="duel-winner" id="duel-winner"></h2>
     <div class="duel-cols" id="duel-cols"></div>
-    <button id="btn-duel-again" class="cta small" data-i18n="again">PLAY AGAIN</button>
+    <button id="btn-duel-again" class="btn primary small"><span data-i18n="again"></span></button>
   </section>
 
-  <!-- SCORE CARD (opened from QR on a phone) -->
+  <!-- SCORE CARD (opened from the QR on a phone) -->
   <section id="s-card" class="screen">
-    <div class="card" id="card">
-      <p class="eyebrow" data-i18n="eyebrow">60-second esports skill check</p>
-      <h1 class="title small">PRO <span>OR NOT?</span></h1>
+    <div class="card frame" id="card">
+      <p class="chip"><i></i><span data-i18n="chip"></span></p>
+      <h1 class="card-title">PRO <span>OR NOT?</span></h1>
       <p class="card-name" id="card-name"></p>
-      <div class="total"><b id="card-total">0</b><span>/ 3000</span></div>
-      <p class="lead" id="card-rank"></p>
-      <ul class="breakdown" id="card-break"></ul>
+      <div class="score-line"><b id="card-total">0</b><span>/ 3.000</span></div>
+      <div class="tier" id="card-tier"></div>
+      <div class="stats" id="card-stats"></div>
       <p class="card-event" id="card-event"></p>
     </div>
-    <button id="btn-card-dl" class="cta small" data-i18n="download">SAVE IMAGE</button>
-    <button id="btn-card-play" class="cta ghost small" data-i18n="tryit">TRY IT YOURSELF</button>
+    <button id="btn-card-dl" class="btn primary small"><span data-i18n="download"></span></button>
+    <button id="btn-card-play" class="btn ghost small"><span data-i18n="tryit"></span></button>
   </section>
 
   <!-- OPERATOR PANEL -->
   <section id="s-op" class="screen op">
-    <h2>Operator panel</h2>
-    <label>Event name <input id="op-event" maxlength="40"></label>
-    <label>Language
-      <select id="op-lang"><option value="en">English</option><option value="es">Español</option></select>
+    <h2>Panel del operador · Operator panel</h2>
+    <label>Evento / Event <input id="op-event" maxlength="40"></label>
+    <label>Idioma / Language
+      <select id="op-lang"><option value="es">Español</option><option value="en">English</option></select>
     </label>
-    <label>Sound <select id="op-sound"><option value="1">On</option><option value="0">Off</option></select></label>
-    <label>Share URL for QR (leave empty = this page)<input id="op-url" placeholder="https://…"></label>
+    <label>Sonido / Sound <select id="op-sound"><option value="1">On</option><option value="0">Off</option></select></label>
+    <label>URL para el QR / Share URL (vacío = esta página)<input id="op-url" placeholder="https://…"></label>
     <div class="op-row">
-      <button id="op-full" class="cta small ghost">Fullscreen</button>
-      <button id="op-export" class="cta small ghost">Export today (CSV)</button>
-      <button id="op-reset" class="cta small ghost danger">Reset today's board</button>
+      <button id="op-full" class="btn ghost small"><span>Fullscreen</span></button>
+      <button id="op-export" class="btn ghost small"><span>CSV</span></button>
+      <button id="op-reset" class="btn ghost small danger"><span>Reset ranking</span></button>
     </div>
     <p class="op-stats" id="op-stats"></p>
-    <button id="op-close" class="cta small">Close</button>
-    <p class="hint">Open with key <b>O</b>, or hold the top-left corner for 3 seconds.</p>
+    <button id="op-close" class="btn primary small"><span>OK</span></button>
+    <p class="hint">Tecla <b>O</b> · o mantené apretada la esquina superior izquierda 3 s.</p>
   </section>
 
   <div id="corner" class="corner" aria-hidden="true"></div>

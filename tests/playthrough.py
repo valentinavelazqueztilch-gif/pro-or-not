@@ -14,29 +14,35 @@ def run(p, name, vp, touch):
     pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
     pg.goto(URL); time.sleep(0.8)
     pg.screenshot(path=f'{OUT}/{name}_1_attract.png')
-    tap = (lambda sel: pg.tap(sel)) if touch else (lambda sel: pg.click(sel))
-    tap('#btn-play'); time.sleep(0.5)
+    def tap(sel):
+        pg.locator(sel).first.scroll_into_view_if_needed(); bb = pg.locator(sel).first.bounding_box()
+        x, y = bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2
+        (pg.touchscreen.tap(x, y) if touch else pg.mouse.click(x, y))
+    tap('#btn-play'); time.sleep(0.7)
     pg.screenshot(path=f'{OUT}/{name}_2_intro.png')
+    tap('#btn-ready'); time.sleep(0.4); pg.screenshot(path=f'{OUT}/{name}_2b_count.png')
     pg.wait_for_function("window.__pon.current==='s-play'", timeout=8000)
-    # reflex: start + 5 tries, react ~ when pad turns blue
-    tap('#reflex-pad'); shot = False
+    shot = False
     for _ in range(5):
         pg.wait_for_selector('#reflex-pad.go', timeout=6000)
         if not shot: pg.screenshot(path=f'{OUT}/{name}_3_reflex.png'); shot = True
         time.sleep(random.uniform(0.15, 0.3)); tap('#reflex-pad'); time.sleep(0.2)
     pg.wait_for_function("window.__pon.current==='s-intro'", timeout=5000)
-    pg.wait_for_function("document.querySelector('#aim').closest('.on') && window.__pon.current==='s-play'", timeout=8000)
+    time.sleep(0.6); pg.screenshot(path=f'{OUT}/{name}_3b_intro2.png'); tap('#btn-ready')
+    pg.wait_for_function("document.querySelector('#aimwrap').classList.contains('on') && window.__pon.current==='s-play'", timeout=8000)
     box = pg.locator('#aim').bounding_box(); t0 = time.time(); shot = False
     while time.time() - t0 < 19:
         x = box['x'] + random.random() * box['width']; y = box['y'] + random.random() * box['height']
         (pg.touchscreen.tap(x, y) if touch else pg.mouse.click(x, y)); time.sleep(0.12)
         if not shot and time.time() - t0 > 3: pg.screenshot(path=f'{OUT}/{name}_4_aim.png'); shot = True
+    pg.wait_for_function("window.__pon.current==='s-intro'", timeout=8000); time.sleep(0.6)
+    pg.screenshot(path=f'{OUT}/{name}_4b_intro3.png'); tap('#btn-ready')
     pg.wait_for_function("document.querySelector('#memory').classList.contains('on')", timeout=12000)
     time.sleep(1.5); pg.screenshot(path=f'{OUT}/{name}_5_memory.png')
     t0 = time.time()
     while pg.evaluate("window.__pon.current") == 's-play' and time.time() - t0 < 40:
         d = random.choice(['up', 'down', 'left', 'right'])
-        try: tap(f'.dir.{d}')
+        try: tap(f'.key.{d}')
         except Exception: pass
         time.sleep(0.25)
     pg.wait_for_function("window.__pon.current==='s-results'", timeout=8000); time.sleep(1.2)
