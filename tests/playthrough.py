@@ -7,7 +7,8 @@ OUT = sys.argv[2] if len(sys.argv) > 2 else 'shots'
 import os; os.makedirs(OUT, exist_ok=True)
 
 def run(p, name, vp, touch):
-    b = p.chromium.launch()
+    # WebGL off: tests game logic fast and also covers the no-3D fallback
+    b = p.chromium.launch(args=['--disable-gpu', '--disable-software-rasterizer', '--disable-webgl'])
     ctx = b.new_context(viewport=vp, has_touch=touch, is_mobile=touch, device_scale_factor=2 if touch else 1)
     pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))

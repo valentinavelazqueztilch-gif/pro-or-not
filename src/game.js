@@ -132,7 +132,12 @@ const board = () => load(dayKey(), []);
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 let current = null;
-function show(id) { $$('.screen').forEach((s) => s.classList.toggle('on', s.id === id)); current = id; }
+const A = () => window.Arena || { mode() {}, screen() {}, bar() {}, react() {}, celebrate() {} };
+const SHOT = { 's-attract': 'attract', 's-intro': 'intro', 's-play': 'play', 's-results': 'results', 's-duel': 'results', 's-card': 'card', 's-op': 'attract' };
+function show(id) {
+  $$('.screen').forEach((s) => s.classList.toggle('on', s.id === id)); current = id;
+  document.body.dataset.screen = id; A().mode(SHOT[id] || 'attract');
+}
 function applyI18n() {
   document.documentElement.lang = cfg.lang;
   $$('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
@@ -202,6 +207,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function attract() {
   mode = 'solo'; players = []; playerIdx = 0;
   renderBoard(); show('s-attract');
+  A().screen({ title: 'PRO OR NOT?', sub: cfg.event || t('chip') });
   handler = (k) => { if (k === 'confirm') startSolo(); };
 }
 function startSolo() { mode = 'solo'; players = [newResult()]; playerIdx = 0; res = players[0]; runRounds(); }
@@ -238,6 +244,7 @@ function intro(n) {
     $('#intro-text').innerHTML = t(`r${n}how`);
     $('#intro-rules').innerHTML = t(`r${n}rules`).map((r) => `<li>${r}</li>`).join('');
     $('#intro-demo').innerHTML = demoHTML(n);
+    A().screen({ kicker: t('stepOf', n), big: '0' + n, sub: t('r' + n), accent: '#19c3ff' });
     $('#btn-ready span').textContent = t('ready');
     let started = false;
     const go = async () => {
@@ -269,6 +276,7 @@ function handOver() {
 function playScreen(which, n) {
   show('s-play');
   $$('.stage>*').forEach((el) => el.classList.toggle('on', el.id === which));
+  roundName = (mode === 'duel' ? t('player', playerIdx + 1) + ' · ' : '') + t('r' + n);
   $('#hud-round').textContent = t('stepOf', n) + ' · ' + t('r' + n);
   $('#hud-tip').textContent = t('tip' + n);
   $('#hud-player').textContent = mode === 'duel' ? 'P' + (playerIdx + 1) : '';
@@ -276,8 +284,9 @@ function playScreen(which, n) {
   setPoints(res.reflex.pts + res.aim.pts + res.mem.pts);
   setBar(1);
 }
-const setBar = (f) => { $('#hud-time').style.transform = `scaleX(${clamp(f, 0, 1)})`; };
-const setPoints = (p) => { $('#hud-points').textContent = fmt(p); };
+const setBar = (f) => { $('#hud-time').style.transform = `scaleX(${clamp(f, 0, 1)})`; A().bar(clamp(f, 0, 1)); };
+let roundName = '';
+const setPoints = (p) => { $('#hud-points').textContent = fmt(p); A().screen({ kicker: roundName, big: fmt(p), sub: t('points') }); };
 
 /* ----- round 1: reflexes ----- */
 function roundReflex() {
@@ -303,8 +312,8 @@ function roundReflex() {
     };
     handler = (k) => {
       if (k !== 'tap') return;
-      if (state === 'wait') { clearTimeout(timer); state = 'pause'; beep(180, 0.15, 'sawtooth', 0.08); set('early', t('early'), t('earlySub')); record(600, false); return; }
-      if (state === 'go') { const ms = Math.round(performance.now() - goAt); state = 'pause'; beep(1200, 0.05); set('done', ms + ' ms', t('rate', ms)); record(ms, true); }
+      if (state === 'wait') { clearTimeout(timer); state = 'pause'; beep(180, 0.15, 'sawtooth', 0.08); set('early', t('early'), t('earlySub')); A().react('miss'); record(600, false); return; }
+      if (state === 'go') { const ms = Math.round(performance.now() - goAt); state = 'pause'; beep(1200, 0.05); set('done', ms + ' ms', t('rate', ms)); A().react(ms < 330 ? 'hit' : 'soft'); record(ms, true); }
     };
     drawTries(); setTimeout(arm, 300);
   });
@@ -334,7 +343,7 @@ function roundAim() {
       for (let i = targets.length - 1; i >= 0; i--) {
         const tg = targets[i];
         if (Math.hypot(x - tg.x, y - tg.y) <= radiusOf(tg, now) + 8) {
-          targets.splice(i, 1); res.aim.hits++; beep(990, 0.04);
+          targets.splice(i, 1); res.aim.hits++; beep(990, 0.04); A().react('hit');
           marks.push({ x: tg.x, y: tg.y, at: now, ok: true });
           countEl.textContent = t('hitsLbl', res.aim.hits);
           setPoints(res.reflex.pts + score.aim(res.aim.hits, res.aim.hits / res.aim.shots));
@@ -439,11 +448,11 @@ function roundMemory() {
         if (pos === seq.length) {
           pts += L * 30; res.mem.best = Math.max(res.mem.best, L);
           setPoints(res.reflex.pts + res.aim.pts + score.mem(pts));
-          say(t('nice'), 'good'); L++; phase = 'pause'; setTimeout(playSeq, 650);
+          say(t('nice'), 'good'); A().react('hit'); L++; phase = 'pause'; setTimeout(playSeq, 650);
         }
       } else {
         drawSeq(-1, pos); beep(160, 0.2, 'sawtooth', 0.08);
-        say(t('oops'), 'bad'); L = Math.max(3, L - 1); phase = 'pause'; setTimeout(playSeq, 900);
+        say(t('oops'), 'bad'); A().react('miss'); L = Math.max(3, L - 1); phase = 'pause'; setTimeout(playSeq, 900);
       }
     };
     box.querySelectorAll('.key').forEach((b) => { b.onpointerdown = (e) => { e.preventDefault(); lastInput = performance.now(); press(b.dataset.dir); }; });
@@ -490,6 +499,9 @@ function results() {
   savedName = '';
   $('#entry').style.display = ''; $('#share').style.display = 'none';
   beep(res.total >= PRO_PTS.total ? 1047 : 523, 0.25, 'triangle', 0.12);
+  const proWin = res.total >= PRO_PTS.total;
+  A().screen({ kicker: t('yourscore'), big: fmt(res.total), sub: tierOf(res.total).name, accent: proWin ? '#ffc94d' : '#19c3ff' });
+  setTimeout(() => A().celebrate(proWin), 700);
   initialsEntry();
 }
 function countUp(el, to) {
@@ -589,6 +601,8 @@ function duelResults() {
   $('#duel-cols').innerHTML = players.map((r, i) =>
     `<div class="${r.total > players[1 - i].total ? 'w' : ''}"><h3>${t('player', i + 1).toUpperCase()}</h3><div class="score-line"><b>${fmt(r.total)}</b><span>/ 3.000</span></div><div class="stats">${statsHTML(r)}</div></div>`).join('');
   beep(880, 0.2, 'triangle', 0.12);
+  A().screen({ kicker: t('duelres'), big: fmt(Math.max(a.total, b.total)), sub: $('#duel-winner').textContent, accent: '#ffc94d' });
+  setTimeout(() => A().celebrate(true), 600);
   handler = (k) => { if (k === 'confirm') attract(); };
 }
 
@@ -655,5 +669,6 @@ if (m) { try { openCard(decodeURIComponent(m[1]).split('|')); } catch { attract(
 requestAnimationFrame(loop);
 
 // test hook (used by tests/playthrough.py)
-window.__pon = { score, PRO_PTS, act, get current() { return current; }, get res() { return res; } };
+window.__pon = { score, PRO_PTS, act, get current() { return current; }, get res() { return res; },
+  debugResults(total) { lastInput = performance.now() + 600000; mode = 'solo'; res = newResult(); res.reflex = { times: [], avg: 205, pts: 1000 }; res.aim = { hits: 23, shots: 25, acc: .92, pts: 966 }; res.mem = { best: 8, pts: total - 1966 }; res.total = total; results(); } };
 })();
