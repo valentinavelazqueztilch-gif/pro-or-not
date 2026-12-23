@@ -1,0 +1,13 @@
+"""Bundle index.html + css + js + vendor into one self-contained HTML file."""
+import re, sys, pathlib
+root = pathlib.Path(__file__).parent
+html = (root / 'index.html').read_text(encoding='utf-8')
+css = (root / 'src/style.css').read_text(encoding='utf-8')
+html = html.replace('<link rel="stylesheet" href="src/style.css">', '<style>\n' + css + '\n</style>')
+for src in ['vendor/qrcode.js', 'src/game.js']:
+    js = (root / src).read_text(encoding='utf-8').replace('</script', '<\\/script')
+    html = html.replace(f'<script src="{src}"></script>', '<script>\n' + js + '\n</script>')
+out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else root / 'dist/pro-or-not.html')
+out.parent.mkdir(parents=True, exist_ok=True)
+out.write_text(html, encoding='utf-8')
+print(out, len(html))
