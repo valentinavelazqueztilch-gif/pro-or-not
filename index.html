@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
-<canvas id="arena" aria-hidden="true"></canvas>
+<div class="photo" aria-hidden="true"></div><canvas id="arena" aria-hidden="true"></canvas>
 <div class="shade" aria-hidden="true"></div>
 <div id="app">
 
@@ -160,8 +160,7 @@
   <div id="corner" class="corner" aria-hidden="true"></div>
 </div>
 <script src="vendor/qrcode.js"></script>
-<script src="build/arena.js"></script>
-<script>try { Arena.init(document.getElementById('arena')); } catch (e) { document.body.classList.add('no3d'); }</script>
+
 <script src="src/game.js"></script>
 </body>
 </html>
