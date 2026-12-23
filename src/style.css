@@ -155,10 +155,17 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .reflex-pad.early .r-big{color:var(--bad)}
 .reflex-pad.done .r-big{color:var(--cyan)}
 .tries{display:flex;gap:8px;justify-content:center}
-.tries i{width:clamp(48px,7vw,90px);height:8px;background:var(--line2)}
-.tries i.ok{background:var(--cyan)}
-.tries i.bad{background:var(--bad)}
-.tries i.cur{background:var(--text)}
+.tries i{width:clamp(48px,7vw,90px);height:30px;display:grid;place-items:center;background:var(--line2);color:#8a96ad;font:700 16px var(--display);font-style:normal}
+.tries i.ok{background:#3ddc97;color:#04160e;font-size:20px}
+.tries i.bad{background:var(--bad);color:#fff;font-size:18px}
+.tries i.cur{background:var(--text);color:#0a111d}
+.stage>.sumcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:5;background:rgba(6,8,28,.93);text-align:center;padding:20px;cursor:pointer;animation:sumIn .25s ease-out both}
+@keyframes sumIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.sum-k{margin:0;font:700 clamp(14px,1.6vw,20px) var(--display);letter-spacing:.2em;text-transform:uppercase;color:var(--cyan)}
+.sum-big{margin:0;font:700 clamp(72px,12vw,170px)/1 var(--display);color:#fff}
+.sum-l{margin:0;font:500 clamp(17px,2vw,28px)/1.35 var(--body);color:#c9d3e6}
+.sum-l b{color:#fff}
+.sum-tap{margin:14px 0 0;font:600 14px var(--body);color:#8a96ad;letter-spacing:.06em}
 
 /* aim */
 .stage>.aimwrap.on{display:block}

@@ -51,7 +51,7 @@ const T = {
     r3rules: ['Dura 25 segundos', 'Cada jugada que acertás es más larga', 'También podés usar las flechas del teclado'],
     d1a: 'No toques', d1b: '¡Tocá!', d2a: 'Sube', d2b: 'Al centro', d3a: 'Mirá', d3b: 'Repetí',
     tip1: 'Solo la estrella azul', tip2: 'Apuntá al centro', tip3: 'Mirá y repetí la jugada',
-    wait: 'Esperá…', waitSub: 'Tocá solo la estrella azul', go: '¡Ahora!', goSub: 'Tocá ya', wrong: '¡Esa no!', wrongSub: 'Esa no era la estrella azul', missed: 'Se escapó', missedSub: 'La estrella pasó sin que la toques', bull: '¡Centro!',
+    wait: 'Esperá…', waitSub: 'Tocá solo la estrella azul', go: '¡Ahora!', goSub: 'Tocá ya', wrong: '¡Esa no!', wrongSub: 'Esa no era la estrella azul', missed: 'Se escapó', missedSub: 'La estrella pasó sin que la toques', bull: '¡Centro!', sumTitle: 'Resultado', tapNext: 'Tocá para seguir', sumStars: (ok, n) => `Tocaste <b>${ok} de ${n}</b> estrellas azules`, sumAvg: (ms) => `Tu promedio: <b>${ms} ms</b> · Un pro: 210 ms`, sumHits: (h) => `Le pegaste a <b>${h}</b> ${h === 1 ? 'blanco' : 'blancos'}`, sumBulls: (b, a) => `<b>${b}</b> al centro · Precisión <b>${a}%</b>`, sumBigStars: (ok, n) => `${ok}/${n}`, hitMs: (ms) => `¡Bien! ${ms} ms`,
     early: 'Muy pronto', earlySub: 'Tocaste antes de tiempo · se cuenta como lento',
     rate: (ms) => ms < 250 ? '¡Rapidísimo!' : ms < 330 ? 'Muy rápido' : ms < 420 ? 'Bien' : 'Un poco lento',
     hitsLbl: (n) => `Aciertos: ${n}`,
@@ -89,7 +89,7 @@ const T = {
     r3rules: ['Lasts 25 seconds', 'Every correct call gets longer', 'Keyboard arrows work too'],
     d1a: "Don't tap", d1b: 'Tap!', d2a: 'Pops up', d2b: 'Bullseye', d3a: 'Watch', d3b: 'Repeat',
     tip1: 'Only the blue star', tip2: 'Aim for the center', tip3: 'Watch and repeat the call',
-    wait: 'Wait…', waitSub: 'Tap only the blue star', go: 'Now!', goSub: 'Tap now', wrong: 'Not that one!', wrongSub: 'That was not the blue star', missed: 'It got away', missedSub: 'The star flew by untouched', bull: 'Bullseye!',
+    wait: 'Wait…', waitSub: 'Tap only the blue star', go: 'Now!', goSub: 'Tap now', wrong: 'Not that one!', wrongSub: 'That was not the blue star', missed: 'It got away', missedSub: 'The star flew by untouched', bull: 'Bullseye!', sumTitle: 'Result', tapNext: 'Tap to continue', sumStars: (ok, n) => `You tapped <b>${ok} of ${n}</b> blue stars`, sumAvg: (ms) => `Your average: <b>${ms} ms</b> · A pro: 210 ms`, sumHits: (h) => `You hit <b>${h}</b> ${h === 1 ? 'target' : 'targets'}`, sumBulls: (b, a) => `<b>${b}</b> bullseyes · Accuracy <b>${a}%</b>`, sumBigStars: (ok, n) => `${ok}/${n}`, hitMs: (ms) => `Nice! ${ms} ms`,
     early: 'Too soon', earlySub: 'You tapped early · counts as slow',
     rate: (ms) => ms < 250 ? 'Lightning fast!' : ms < 330 ? 'Very fast' : ms < 420 ? 'Good' : 'A bit slow',
     hitsLbl: (n) => `Hits: ${n}`,
@@ -311,6 +311,20 @@ function shapePath(cx, kind, r) {
   cx.closePath();
 }
 
+/* ----- result card shown at the end of rounds 1 and 2 ----- */
+function roundSummary(kicker, big, bigSub, lines) {
+  return new Promise((ok) => {
+    const el = document.createElement('div'); el.className = 'sumcard';
+    el.innerHTML = `<p class="sum-k">${kicker}</p><p class="sum-big">${big}<small>${bigSub}</small></p>${lines.map((l) => `<p class="sum-l">${l}</p>`).join('')}<p class="sum-tap">${t('tapNext')}</p>`;
+    $('#stage').appendChild(el); beep(780, 0.08); setTimeout(() => beep(1040, 0.1), 110);
+    const shown = performance.now(); let gone = false;
+    const end = () => { if (gone || performance.now() - shown < 900) return; gone = true; el.remove(); handler = null; ok(); };
+    handler = (k) => { if (k === 'tap') end(); };
+    el.addEventListener('pointerdown', (e) => { e.preventDefault(); end(); });
+    setTimeout(end, 2800);
+  });
+}
+
 /* ----- round 1: reflexes (go / no-go: only the blue star counts) ----- */
 function roundReflex() {
   return new Promise((done) => {
@@ -327,10 +341,10 @@ function roundReflex() {
       figs.push({ kind, color, r, dir, x: dir > 0 ? -r * 1.5 : C.W + r * 1.5, y: C.H * (0.3 + Math.random() * 0.62),
         vx: dir * C.W / (opt.slow ? 2600 : 1500 + Math.random() * 1300), rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.004, born: now });
     };
-    const drawTries = () => { triesEl.innerHTML = Array.from({ length: ROUND.reflexTries }, (_, i) => `<i class="${marks[i] || (i === tries ? 'cur' : '')}"></i>`).join(''); };
+    const drawTries = () => { triesEl.innerHTML = Array.from({ length: ROUND.reflexTries }, (_, i) => `<i class="${marks[i] || (i === tries ? 'cur' : '')}">${marks[i] === 'ok' ? '✓' : marks[i] === 'bad' ? '✕' : i + 1}</i>`).join(''); };
     const set = (cls, a, b) => { padEl.className = 'reflex-pad ' + cls; lab.textContent = a; sub.textContent = b || ''; };
     const arm = () => {
-      state = 'wait'; drawTries(); set('wait', t('wait'), t('waitSub'));
+      state = 'wait'; star = null; drawTries(); set('wait', t('wait'), t('waitSub'));
       const delay = 1500 + Math.random() * 2000;
       // from the 2nd try on, a pink star (trap) sometimes crosses before the real one
       if (tries >= 1 && Math.random() < 0.6) trapTimer = setTimeout(() => { if (state === 'wait') fly('star', '#ff3d9a', performance.now(), { big: true, slow: true }); }, delay * (0.3 + Math.random() * 0.35));
@@ -338,7 +352,7 @@ function roundReflex() {
         state = 'go'; goAt = performance.now(); set('go', t('go'), t('goSub')); beep(880, 0.05, 'square', 0.08);
         const r = size() * 1.5;
         star = { x: C.W * (0.25 + Math.random() * 0.5), y: C.H * (0.45 + Math.random() * 0.35), r, born: goAt, rot: 0, vx: (Math.random() < 0.5 ? -1 : 1) * C.W / 4000 };
-        timer = setTimeout(() => { if (state === 'go') { state = 'pause'; star = null; beep(200, 0.12, 'triangle', 0.06); set('early', t('missed'), t('missedSub')); A().react('miss'); record(600, false); } }, 1600);
+        timer = setTimeout(() => { if (state === 'go') { state = 'pause'; star = null; beep(200, 0.12, 'triangle', 0.06); set('early', t('missed'), t('missedSub')); A().react('miss'); record(600, false); } }, 2000);
       }, delay);
     };
     const record = (ms, ok) => {
@@ -348,16 +362,21 @@ function roundReflex() {
         const avg = res.reflex.times.reduce((a, b) => a + b, 0) / tries;
         res.reflex.avg = Math.round(avg); res.reflex.pts = score.reflex(avg);
         setPoints(res.reflex.pts);
-        handler = null; setTimeout(() => { running = false; window.removeEventListener('resize', C.fit); done(); }, 1100);
-      } else setTimeout(arm, 1100);
+        handler = null;
+        setTimeout(async () => {
+          const okN = marks.filter((m) => m === 'ok').length;
+          await roundSummary(t('sumTitle') + ' · ' + t('r1'), t('sumBigStars', okN, ROUND.reflexTries), '', [t('sumStars', okN, ROUND.reflexTries), t('sumAvg', res.reflex.avg)]);
+          running = false; window.removeEventListener('resize', C.fit); done();
+        }, 1500);
+      } else setTimeout(arm, 1500);
     };
     handler = (k) => {
       if (k !== 'tap') return;
       if (state === 'wait') { clearTimeout(timer); clearTimeout(trapTimer); state = 'pause'; beep(180, 0.15, 'sawtooth', 0.08); set('early', t('wrong'), t('wrongSub')); A().react('miss'); record(600, false); return; }
       if (state === 'go') {
         clearTimeout(timer); const ms = Math.round(performance.now() - goAt); state = 'pause'; beep(1200, 0.05);
-        if (star) star.hitAt = performance.now();
-        set('done', ms + ' ms', t('rate', ms)); A().react(ms < 330 ? 'hit' : 'soft'); record(ms, true);
+        if (star) { star.hitAt = performance.now(); star.ms = ms; }
+        set('done', t('hitMs', ms), t('rate', ms)); A().react(ms < 330 ? 'hit' : 'soft'); record(ms, true);
       }
     };
     window.addEventListener('resize', C.fit);
@@ -376,14 +395,23 @@ function roundReflex() {
       }
       if (star) {
         const k = clamp((now - star.born) / 90, 0, 1);
-        let s = 0.5 + 0.5 * k, alpha = 1;
-        if (star.hitAt) { const h = clamp((now - star.hitAt) / 380, 0, 1); s *= 1 + h * 0.6; alpha = 1 - h; if (h >= 1) star = null; }
-        if (star) {
-          star.x += star.vx * dt; star.rot += 0.0012 * dt;
-          cx.save(); cx.translate(star.x, star.y); cx.rotate(star.rot); cx.globalAlpha = alpha;
-          cx.shadowColor = 'rgba(25,195,255,.8)'; cx.shadowBlur = 24;
-          shapePath(cx, 'star', star.r * s); cx.fillStyle = '#19c3ff'; cx.fill();
-          cx.shadowBlur = 0; cx.lineWidth = 3; cx.strokeStyle = '#eef4ff'; cx.stroke(); cx.restore();
+        let s = 0.5 + 0.5 * k;
+        if (star.hitAt) s *= 1 + 0.25 * clamp((now - star.hitAt) / 160, 0, 1);
+        else { star.x += star.vx * dt; star.rot += 0.0012 * dt; }
+        cx.save(); cx.translate(star.x, star.y); cx.rotate(star.rot);
+        cx.shadowColor = 'rgba(25,195,255,.8)'; cx.shadowBlur = 24;
+        shapePath(cx, 'star', star.r * s); cx.fillStyle = '#19c3ff'; cx.fill();
+        cx.shadowBlur = 0; cx.lineWidth = 3; cx.strokeStyle = '#eef4ff'; cx.stroke(); cx.restore();
+        if (star.hitAt) {
+          // one expanding ring, then a steady ring with a check mark and the time
+          const h = clamp((now - star.hitAt) / 450, 0, 1), rr = star.r * (1.4 + h * 0.5);
+          cx.lineWidth = 4; cx.strokeStyle = '#3ddc97'; cx.beginPath(); cx.arc(star.x, star.y, rr, 0, Math.PI * 2); cx.stroke();
+          const bx = star.x + rr * 0.72, by = star.y - rr * 0.72, br = Math.max(14, star.r * 0.42);
+          cx.fillStyle = '#3ddc97'; cx.beginPath(); cx.arc(bx, by, br, 0, Math.PI * 2); cx.fill();
+          cx.strokeStyle = '#04160e'; cx.lineWidth = Math.max(3, br * 0.22); cx.lineCap = 'round'; cx.lineJoin = 'round';
+          cx.beginPath(); cx.moveTo(bx - br * 0.45, by); cx.lineTo(bx - br * 0.1, by + br * 0.35); cx.lineTo(bx + br * 0.5, by - br * 0.35); cx.stroke();
+          cx.fillStyle = '#eef4ff'; cx.font = `700 ${Math.round(clamp(star.r * 0.55, 18, 34))}px Chakra, sans-serif`; cx.textAlign = 'center';
+          cx.fillText(star.ms + ' ms', star.x, star.y + rr + Math.max(24, star.r * 0.6));
         }
       }
       requestAnimationFrame(frame);
@@ -515,7 +543,10 @@ function roundAim() {
         const acc = res.aim.shots ? res.aim.hits / res.aim.shots : 0;
         res.aim.acc = acc; res.aim.pts = score.aim(res.aim.hits, acc, res.aim.bulls);
         setPoints(res.reflex.pts + res.aim.pts);
-        setTimeout(done, 600); return;
+        setTimeout(async () => {
+          await roundSummary(t('sumTitle') + ' · ' + t('r2'), String(res.aim.hits), '', [t('sumHits', res.aim.hits), t('sumBulls', res.aim.bulls, Math.round(acc * 100))]);
+          done();
+        }, 600); return;
       }
       requestAnimationFrame(frame);
     };
