@@ -27,7 +27,18 @@ def run(p, name, vp, touch):
     for _ in range(5):
         pg.wait_for_selector('#reflex-pad.go', timeout=6000)
         if not shot: pg.screenshot(path=f'{OUT}/{name}_3_reflex.png'); shot = True
-        time.sleep(random.uniform(0.15, 0.3)); tap('#reflex-pad'); time.sleep(0.2)
+        time.sleep(random.uniform(0.15, 0.3))
+        st = pg.evaluate('window.__ponStar && window.__ponStar()')
+        if st:
+            # a tap far from the star must NOT count
+            pad_box = pg.locator('#reflex-pad').bounding_box()
+            fx = pad_box['x'] + (pad_box['width'] * 0.1 if st['x'] > pad_box['x'] + pad_box['width'] / 2 else pad_box['width'] * 0.9)
+            n0 = pg.evaluate('window.__pon.res.reflex.times.length')
+            (pg.touchscreen.tap(fx, st['y']) if touch else pg.mouse.click(fx, st['y'])); time.sleep(0.1)
+            assert pg.evaluate('window.__pon.res.reflex.times.length') == n0, 'tap outside the star was counted'
+            st = pg.evaluate('window.__ponStar && window.__ponStar()') or st
+            (pg.touchscreen.tap(st['x'], st['y']) if touch else pg.mouse.click(st['x'], st['y']))
+        time.sleep(0.2)
     pg.wait_for_function("window.__pon.current==='s-intro'", timeout=5000)
     time.sleep(0.6); pg.screenshot(path=f'{OUT}/{name}_3b_intro2.png'); tap('#btn-ready')
     pg.wait_for_function("document.querySelector('#aimwrap').classList.contains('on') && window.__pon.current==='s-play'", timeout=8000)

@@ -345,7 +345,7 @@ function roundReflex() {
     const set = (cls, a, b) => { padEl.className = 'reflex-pad ' + cls; lab.textContent = a; sub.textContent = b || ''; };
     const arm = () => {
       state = 'wait'; star = null; drawTries(); set('wait', t('wait'), t('waitSub'));
-      const delay = 1500 + Math.random() * 2000;
+      const delay = 900 + Math.random() * 1500;
       // from the 2nd try on, a pink star (trap) sometimes crosses before the real one
       if (tries >= 1 && Math.random() < 0.6) trapTimer = setTimeout(() => { if (state === 'wait') fly('star', '#ff3d9a', performance.now(), { big: true, slow: true }); }, delay * (0.3 + Math.random() * 0.35));
       timer = setTimeout(() => {
@@ -367,13 +367,24 @@ function roundReflex() {
           const okN = marks.filter((m) => m === 'ok').length;
           await roundSummary(t('sumTitle') + ' · ' + t('r1'), t('sumBigStars', okN, ROUND.reflexTries), '', [t('sumStars', okN, ROUND.reflexTries), t('sumAvg', res.reflex.avg)]);
           running = false; window.removeEventListener('resize', C.fit); done();
-        }, 1500);
-      } else setTimeout(arm, 1500);
+        }, 1100);
+      } else setTimeout(arm, 900);
     };
-    handler = (k) => {
+    const offStar = [];
+    window.__ponStar = () => { if (!star || star.hitAt) return null; const r = $('#reflex-fx').getBoundingClientRect(); return { x: r.left + star.x, y: r.top + star.y, r: star.r }; };
+    // A touch/click must land on the star; keyboard Space and gamepad A (no position) still count, for booth buttons.
+    const onStar = (d) => {
+      if (!d || d.x == null || !star) return true;
+      const r = $('#reflex-fx').getBoundingClientRect(), x = d.x - r.left, y = d.y - r.top;
+      if (Math.hypot(x - star.x, y - star.y) <= star.r * 1.35 + 10) return true;
+      offStar.push({ x, y, at: performance.now() }); beep(170, 0.06, 'triangle', 0.05);
+      return false;
+    };
+    handler = (k, d) => {
       if (k !== 'tap') return;
       if (state === 'wait') { clearTimeout(timer); clearTimeout(trapTimer); state = 'pause'; beep(180, 0.15, 'sawtooth', 0.08); set('early', t('wrong'), t('wrongSub')); A().react('miss'); record(600, false); return; }
       if (state === 'go') {
+        if (!onStar(d)) return;
         clearTimeout(timer); const ms = Math.round(performance.now() - goAt); state = 'pause'; beep(1200, 0.05);
         if (star) { star.hitAt = performance.now(); star.ms = ms; }
         set('done', t('hitMs', ms), t('rate', ms)); A().react(ms < 330 ? 'hit' : 'soft'); record(ms, true);
@@ -392,6 +403,12 @@ function roundReflex() {
         f.x += f.vx * dt; f.rot += f.vr * dt;
         cx.save(); cx.translate(f.x, f.y); cx.rotate(f.rot); shapePath(cx, f.kind, f.r);
         cx.globalAlpha = 0.9; cx.fillStyle = f.color; cx.fill(); cx.restore();
+      }
+      for (let i = offStar.length - 1; i >= 0; i--) {
+        const p = offStar[i], a = 1 - (now - p.at) / 450;
+        if (a <= 0) { offStar.splice(i, 1); continue; }
+        cx.globalAlpha = a; cx.strokeStyle = '#ff4d6d'; cx.lineWidth = 3; cx.lineCap = 'round';
+        cx.beginPath(); cx.moveTo(p.x - 8, p.y - 8); cx.lineTo(p.x + 8, p.y + 8); cx.moveTo(p.x + 8, p.y - 8); cx.lineTo(p.x - 8, p.y + 8); cx.stroke(); cx.globalAlpha = 1;
       }
       if (star) {
         const k = clamp((now - star.born) / 90, 0, 1);
@@ -452,10 +469,10 @@ function roundAim() {
       const rs = rails(), row = Math.floor(Math.random() * rs.length), r = R();
       const busy = targets.filter((tg) => tg.row === row).length;
       if (busy >= 2) return;
-      const elapsed = now - start, life = 1500 - clamp(elapsed / ROUND.aimTime, 0, 1) * 450;
+      const elapsed = now - start, life = 2300 - clamp(elapsed / ROUND.aimTime, 0, 1) * 500;
       if (Math.random() < 0.45) {
         const dir = Math.random() < 0.5 ? 1 : -1;
-        targets.push({ type: 'slide', row, rail: rs[row], r, x: dir > 0 ? -r : C.W + r, vx: dir * C.W / (2300 + Math.random() * 900), born: now, holes: [] });
+        targets.push({ type: 'slide', row, rail: rs[row], r, x: dir > 0 ? -r : C.W + r, vx: dir * C.W / (3400 + Math.random() * 1000), born: now, holes: [] });
       } else {
         const m = r * 1.3;
         let x = m + Math.random() * (C.W - 2 * m), tries = 0;
@@ -503,7 +520,7 @@ function roundAim() {
       const dt = Math.min(50, now - last); last = now;
       const left = ROUND.aimTime - (now - start);
       setBar(left / ROUND.aimTime);
-      if (now >= nextSpawn && targets.length < 3) { spawn(now); nextSpawn = now + 420 + Math.random() * 380; }
+      if (now >= nextSpawn && targets.length < 3) { spawn(now); nextSpawn = now + 650 + Math.random() * 500; }
       const { cx, W, H } = C;
       targets = targets.filter((tg) => {
         if (tg.downAt) return now - tg.downAt < 260;
@@ -801,7 +818,7 @@ $('#btn-duel').onclick = () => { lastInput = performance.now(); startDuel(); };
 $('#btn-again').onclick = () => attract();
 $('#btn-duel-again').onclick = () => attract();
 $$('.lang button').forEach((b) => { b.onclick = () => { cfg.lang = b.dataset.lang; save(CFG_KEY, cfg); applyI18n(); renderBoard(); }; });
-$('#reflex-pad').addEventListener('pointerdown', (e) => { e.preventDefault(); act('tap'); });
+$('#reflex-pad').addEventListener('pointerdown', (e) => { e.preventDefault(); act('tap', { x: e.clientX, y: e.clientY }); });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 
 /* ---------- main loop: gamepad + idle reset ---------- */

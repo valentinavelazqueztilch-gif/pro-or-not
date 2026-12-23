@@ -372,7 +372,7 @@ function frame() {
     frames++; frameAcc += dt;
     if (frames === 90) {
       checked = true;
-      if (frameAcc / frames > 1 / 40) { renderer.setPixelRatio(Math.max(0.6, renderer.getPixelRatio() * 0.7)); bloom.resolution.set(innerWidth / 3, innerHeight / 3); resize(); }
+      if (frameAcc / frames > 1 / 40) { renderer.setPixelRatio(Math.max(0.6, renderer.getPixelRatio() * 0.7)); composer.setPixelRatio(renderer.getPixelRatio()); resize(); }
     }
   }
 }
