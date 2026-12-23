@@ -22,6 +22,7 @@ const ICON = {
   chevUp: SVG('<path d="m6 15 6-6 6 6"/>', 'stroke-width="3"'),
   chevDown: SVG('<path d="m6 9 6 6 6-6"/>', 'stroke-width="3"'),
   trophy: SVG('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>'),
+  star: SVG('<path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/>'),
   shield: SVG('<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>'),
   hand: SVG('<path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 13a1.6 1.6 0 0 1 2.6-1.8L9 14"/>'),
 };
@@ -29,12 +30,12 @@ const ICON = {
 /* ---------- i18n ---------- */
 const T = {
   es: {
-    chip: 'Desafío esports · 60 segundos',
+    chip: 'Prueba de ingreso esports · 90 segundos',
     headline: '¿Tenés reflejos<br>de <em>pro</em>?',
-    sub: '3 pruebas rápidas. Al final, tu puntaje se compara con el de un jugador profesional.',
+    sub: 'Hacé la prueba para entrar al equipo: 3 pruebas y una ronda final. Si superás el puntaje de un pro, quedás fichado.',
     step1: 'Reflejos', step1d: 'Tocá solo la estrella azul',
     step2: 'Puntería', step2d: 'Tiro al blanco',
-    step3: 'Memoria', step3d: 'Repetí la jugada',
+    step3: 'Memoria', step3d: 'Repetí la jugada', step4: 'Final', step4d: 'Todo junto, 12 segundos',
     play: 'Jugar', duel: 'Duelo de a 2', today: 'Ranking de hoy', proline: 'Puntaje de un pro',
     record: 'Récord del día', norecord: 'Todavía nadie jugó hoy. ¡El primer puntaje es el récord!',
     players: (n) => `${n} ${n === 1 ? 'jugador' : 'jugadores'}`,
@@ -42,37 +43,40 @@ const T = {
     initials: 'Poné tus iniciales', save: 'Guardar en el ranking', scan: 'Llevate tu puntaje',
     scan2: 'Escaneá con la cámara del celular', again: 'Jugar de nuevo',
     duelres: 'Resultado del duelo', download: 'Guardar imagen', tryit: 'Probalo vos',
-    stepOf: (n) => `Prueba ${n} de 3`,
+    stepOf: (n) => (n === 4 ? 'Ronda final' : `Prueba ${n} de 3`),
     r1: 'Reflejos', r1how: 'Van a pasar figuras de todos los colores. Cuando aparezca la <em>estrella azul</em>, tocá lo más rápido que puedas.',
-    r1rules: ['Son 5 intentos', 'Si tocás otra figura, perdés puntos', 'Ojo con la estrella rosa: es una trampa'],
+    r1rules: ['Son 6 intentos y cada uno es más rápido', 'Si tocás otra figura, perdés la racha', 'Ojo con la estrella rosa: es una trampa'],
     r2: 'Puntería', r2how: 'Tiro al blanco: los <em>blancos</em> suben y pasan por los rieles. Tocalos antes de que se escondan. El centro vale más.',
-    r2rules: ['Dura 20 segundos', 'Pegarle al centro da puntos extra', 'Tocar donde no hay nada baja tu precisión'],
+    r2rules: ['Dura 20 segundos y se acelera', 'Centro = puntos extra · blancos dorados = mucho más', 'Varios aciertos seguidos multiplican tus puntos'],
     r3: 'Memoria de jugadas', r3how: 'Se van a iluminar unas <em>flechas</em>. Mirá el orden y después repetilo tocando las flechas.',
-    r3rules: ['Dura 25 segundos', 'Cada jugada que acertás es más larga', 'También podés usar las flechas del teclado'],
+    r3rules: ['Dura 25 segundos', 'Cada jugada es más larga y más rápida', 'También podés usar las flechas del teclado'],
+    r4: 'Ronda final', r4how: 'Todo junto: tocá las <em>estrellas azules</em>, los <em>blancos</em> y los <em>dorados</em>. Las estrellas rosas son trampa.',
+    r4rules: ['Dura 12 segundos', 'La estrella rosa te resta 60 puntos y corta la racha', 'Con racha, todo vale x2 o x3'],
+    d4a: 'Tocá todo', d4b: 'Menos la rosa', tip4: 'Todo menos la rosa',
     d1a: 'No toques', d1b: '¡Tocá!', d2a: 'Sube', d2b: 'Al centro', d3a: 'Mirá', d3b: 'Repetí',
     tip1: 'Solo la estrella azul', tip2: 'Apuntá al centro', tip3: 'Mirá y repetí la jugada',
-    wait: 'Esperá…', waitSub: 'Tocá solo la estrella azul', go: '¡Ahora!', goSub: 'Tocá ya', wrong: '¡Esa no!', wrongSub: 'Esa no era la estrella azul', missed: 'Se escapó', missedSub: 'La estrella pasó sin que la toques', bull: '¡Centro!', sumTitle: 'Resultado', tapNext: 'Tocá para seguir', sumStars: (ok, n) => `Tocaste <b>${ok} de ${n}</b> estrellas azules`, sumAvg: (ms) => `Tu promedio: <b>${ms} ms</b> · Un pro: 210 ms`, sumHits: (h) => `Le pegaste a <b>${h}</b> ${h === 1 ? 'blanco' : 'blancos'}`, sumBulls: (b, a) => `<b>${b}</b> al centro · Precisión <b>${a}%</b>`, sumBigStars: (ok, n) => `${ok}/${n}`, hitMs: (ms) => `¡Bien! ${ms} ms`,
+    wait: 'Esperá…', waitSub: 'Tocá solo la estrella azul', go: '¡Ahora!', goSub: 'Tocá ya', wrong: '¡Esa no!', wrongSub: 'Esa no era la estrella azul', missed: 'Se escapó', missedSub: 'La estrella pasó sin que la toques', bull: '¡Centro!', streak: 'Racha', multUp: (m) => `¡Racha! Puntos x${m}`, faster: '¡Más rápido!', evenFaster: '¡Todavía más rápido!', goldOn: '¡Blancos dorados! Valen más', lastSecs: '¡Últimos segundos!', trapHit: '¡Trampa! −60', trapsLbl: (n) => `Trampas: ${n}`, sumPts: (p) => `Sumaste <b>${p}</b> puntos`, sumMem: (b) => `Tu jugada más larga: <b>${b}</b> flechas`, sumFin: (h, tr) => `<b>${h}</b> aciertos · <b>${tr}</b> ${tr === 1 ? 'trampa' : 'trampas'}`, niceP: (g) => `¡Correcto! +${g}`, sumTitle: 'Resultado', tapNext: 'Tocá para seguir', sumStars: (ok, n) => `Tocaste <b>${ok} de ${n}</b> estrellas azules`, sumAvg: (ms) => `Tu promedio: <b>${ms} ms</b> · Un pro: 210 ms`, sumHits: (h) => `Le pegaste a <b>${h}</b> ${h === 1 ? 'blanco' : 'blancos'}`, sumBulls: (b, a) => `<b>${b}</b> al centro · Precisión <b>${a}%</b>`, sumBigStars: (ok, n) => `${ok}/${n}`, hitMs: (ms) => `¡Bien! ${ms} ms`,
     early: 'Muy pronto', earlySub: 'Tocaste antes de tiempo · se cuenta como lento',
     rate: (ms) => ms < 250 ? '¡Rapidísimo!' : ms < 330 ? 'Muy rápido' : ms < 420 ? 'Bien' : 'Un poco lento',
     hitsLbl: (n) => `Aciertos: ${n}`,
     watch: 'Mirá la jugada', yourTurn: 'Ahora repetila', nice: '¡Correcto! Va una más larga', oops: 'Error · va otra',
-    tierRookie: 'Novato', tierContender: 'Competidor', tierSemi: 'Semi-pro', tierPro: 'Nivel pro',
-    msgPro: (d) => `¡Le ganaste al pro por <b>${d}</b> puntos!`,
-    msgBelow: (d) => `Te faltaron <b>${d}</b> puntos para llegar al nivel pro.`,
+    tierRookie: 'Novato', tierContender: 'A prueba', tierSemi: 'Suplente del equipo', tierPro: 'Fichado como titular',
+    msgPro: (d) => `¡Quedaste en el equipo! Le ganaste al pro por <b>${d}</b> puntos.`,
+    msgBelow: (d) => `Te faltaron <b>${d}</b> puntos para quedar en el equipo.`,
     pos: (p, n) => `Puesto ${p} de ${n} hoy`, posFirst: 'Sos el primer puntaje del día',
-    sReflex: 'Reflejos', sAim: 'Puntería', sMem: 'Memoria',
-    vReflex: (ms) => `${ms} ms`, vAim: (h) => `${h} aciertos`, vMem: (b) => `${b} flechas`,
+    sReflex: 'Reflejos', sAim: 'Puntería', sMem: 'Memoria', sFin: 'Final', vFin: (h) => `${h} ${h === 1 ? 'acierto' : 'aciertos'}`, proOf: (p) => `Pro: ${p}`,
+    vReflex: (ms) => `${ms} ms`, vAim: (h) => `${h} ${h === 1 ? 'acierto' : 'aciertos'}`, vMem: (b) => `${b} flechas`,
     proRef: 'Pro', player: (n) => `Jugador ${n}`, wins: (n) => `¡Gana el ${n}!`, tie: '¡Empate!',
     handTitle: 'Turno del jugador 2', handHow: (s) => `El jugador 1 hizo <em>${s}</em> puntos. Pasale el lugar al jugador 2.`,
     go2: '¡Empezar!',
   },
   en: {
-    chip: 'Esports skill check · 60 seconds',
+    chip: 'Esports team tryout · 90 seconds',
     headline: 'Do you have<br><em>pro</em> reflexes?',
-    sub: '3 quick tests. At the end, your score is compared with a professional player.',
+    sub: 'Try out for the team: 3 tests and a final round. Beat a pro\'s score and you\'re signed.',
     step1: 'Reflexes', step1d: 'Tap only the blue star',
     step2: 'Aim', step2d: 'Shooting gallery',
-    step3: 'Memory', step3d: 'Repeat the call',
+    step3: 'Memory', step3d: 'Repeat the call', step4: 'Final', step4d: 'Everything at once, 12 s',
     play: 'Play', duel: '2-player duel', today: "Today's ranking", proline: 'Pro score',
     record: 'Record of the day', norecord: 'Nobody has played yet today. The first score is the record!',
     players: (n) => `${n} ${n === 1 ? 'player' : 'players'}`,
@@ -80,26 +84,29 @@ const T = {
     initials: 'Enter your initials', save: 'Save to ranking', scan: 'Take your score with you',
     scan2: 'Scan with your phone camera', again: 'Play again',
     duelres: 'Duel result', download: 'Save image', tryit: 'Try it yourself',
-    stepOf: (n) => `Test ${n} of 3`,
+    stepOf: (n) => (n === 4 ? 'Final round' : `Test ${n} of 3`),
     r1: 'Reflexes', r1how: 'Shapes of every color will fly by. When the <em>blue star</em> shows up, tap as fast as you can.',
-    r1rules: ['5 tries', 'Tapping another shape costs you points', 'Watch out for the pink star: it is a trap'],
+    r1rules: ['6 tries, each one faster', 'Tapping another shape breaks your streak', 'Watch out for the pink star: it is a trap'],
     r2: 'Aim', r2how: 'Shooting gallery: <em>targets</em> pop up and slide along the rails. Hit them before they hide. The bullseye is worth more.',
-    r2rules: ['Lasts 20 seconds', 'Bullseyes give bonus points', 'Tapping empty space lowers your accuracy'],
+    r2rules: ['Lasts 20 seconds and speeds up', 'Bullseye = bonus · golden targets = a lot more', 'Hits in a row multiply your points'],
     r3: 'Call memory', r3how: '<em>Arrows</em> will light up. Watch the order, then repeat it by tapping the arrows.',
-    r3rules: ['Lasts 25 seconds', 'Every correct call gets longer', 'Keyboard arrows work too'],
+    r3rules: ['Lasts 25 seconds', 'Every call gets longer and faster', 'Keyboard arrows work too'],
+    r4: 'Final round', r4how: 'Everything at once: tap the <em>blue stars</em>, the <em>targets</em> and the <em>golden ones</em>. Pink stars are traps.',
+    r4rules: ['Lasts 12 seconds', 'A pink star takes 60 points and breaks your streak', 'With a streak, everything is worth x2 or x3'],
+    d4a: 'Tap it all', d4b: 'Except pink', tip4: 'Everything but pink',
     d1a: "Don't tap", d1b: 'Tap!', d2a: 'Pops up', d2b: 'Bullseye', d3a: 'Watch', d3b: 'Repeat',
     tip1: 'Only the blue star', tip2: 'Aim for the center', tip3: 'Watch and repeat the call',
-    wait: 'Wait…', waitSub: 'Tap only the blue star', go: 'Now!', goSub: 'Tap now', wrong: 'Not that one!', wrongSub: 'That was not the blue star', missed: 'It got away', missedSub: 'The star flew by untouched', bull: 'Bullseye!', sumTitle: 'Result', tapNext: 'Tap to continue', sumStars: (ok, n) => `You tapped <b>${ok} of ${n}</b> blue stars`, sumAvg: (ms) => `Your average: <b>${ms} ms</b> · A pro: 210 ms`, sumHits: (h) => `You hit <b>${h}</b> ${h === 1 ? 'target' : 'targets'}`, sumBulls: (b, a) => `<b>${b}</b> bullseyes · Accuracy <b>${a}%</b>`, sumBigStars: (ok, n) => `${ok}/${n}`, hitMs: (ms) => `Nice! ${ms} ms`,
+    wait: 'Wait…', waitSub: 'Tap only the blue star', go: 'Now!', goSub: 'Tap now', wrong: 'Not that one!', wrongSub: 'That was not the blue star', missed: 'It got away', missedSub: 'The star flew by untouched', bull: 'Bullseye!', streak: 'Streak', multUp: (m) => `Streak! Points x${m}`, faster: 'Faster!', evenFaster: 'Even faster!', goldOn: 'Golden targets! Worth more', lastSecs: 'Last seconds!', trapHit: 'Trap! −60', trapsLbl: (n) => `Traps: ${n}`, sumPts: (p) => `You scored <b>${p}</b> points`, sumMem: (b) => `Your longest call: <b>${b}</b> arrows`, sumFin: (h, tr) => `<b>${h}</b> hits · <b>${tr}</b> ${tr === 1 ? 'trap' : 'traps'}`, niceP: (g) => `Correct! +${g}`, sumTitle: 'Result', tapNext: 'Tap to continue', sumStars: (ok, n) => `You tapped <b>${ok} of ${n}</b> blue stars`, sumAvg: (ms) => `Your average: <b>${ms} ms</b> · A pro: 210 ms`, sumHits: (h) => `You hit <b>${h}</b> ${h === 1 ? 'target' : 'targets'}`, sumBulls: (b, a) => `<b>${b}</b> bullseyes · Accuracy <b>${a}%</b>`, sumBigStars: (ok, n) => `${ok}/${n}`, hitMs: (ms) => `Nice! ${ms} ms`,
     early: 'Too soon', earlySub: 'You tapped early · counts as slow',
     rate: (ms) => ms < 250 ? 'Lightning fast!' : ms < 330 ? 'Very fast' : ms < 420 ? 'Good' : 'A bit slow',
     hitsLbl: (n) => `Hits: ${n}`,
     watch: 'Watch the call', yourTurn: 'Now repeat it', nice: 'Correct! Next one is longer', oops: 'Wrong · next one',
-    tierRookie: 'Rookie', tierContender: 'Contender', tierSemi: 'Semi-pro', tierPro: 'Pro level',
+    tierRookie: 'Rookie', tierContender: 'On trial', tierSemi: 'Team substitute', tierPro: 'Signed as a starter',
     msgPro: (d) => `You beat the pro by <b>${d}</b> points!`,
     msgBelow: (d) => `You were <b>${d}</b> points away from pro level.`,
     pos: (p, n) => `Rank ${p} of ${n} today`, posFirst: 'First score of the day',
-    sReflex: 'Reflexes', sAim: 'Aim', sMem: 'Memory',
-    vReflex: (ms) => `${ms} ms`, vAim: (h) => `${h} hits`, vMem: (b) => `${b} arrows`,
+    sReflex: 'Reflexes', sAim: 'Aim', sMem: 'Memory', sFin: 'Final', vFin: (h) => `${h} ${h === 1 ? 'hit' : 'hits'}`, proOf: (p) => `Pro: ${p}`,
+    vReflex: (ms) => `${ms} ms`, vAim: (h) => `${h} ${h === 1 ? 'hit' : 'hits'}`, vMem: (b) => `${b} arrows`,
     proRef: 'Pro', player: (n) => `Player ${n}`, wins: (n) => `${n} wins!`, tie: "It's a tie!",
     handTitle: "Player 2's turn", handHow: (s) => `Player 1 scored <em>${s}</em> points. Hand over to player 2.`,
     go2: 'Start!',
@@ -110,17 +117,13 @@ const fmt = (n) => Number(n).toLocaleString(cfg.lang === 'es' ? 'es-PY' : 'en-US
 
 /* ---------- scoring ---------- */
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const ROUND = { reflexTries: 5, aimTime: 20000, memTime: 25000 };
-const score = {
-  reflex: (avg) => Math.round(clamp((550 - avg) / (550 - 170), 0, 1) * 1000),
-  aim: (hits, acc, bulls = 0) => Math.round(clamp(hits * 28 + bulls * 10 + acc * 250, 0, 1000)),
-  mem: (pts) => Math.round(clamp(pts, 0, 1000)),
-};
-// Pro benchmark: what a strong competitive player is expected to reach (editable estimate).
-const PRO = { reflexAvg: 210, aimHits: 22, aimAcc: 0.9, aimBulls: 9, memBest: 8 };
-const proMemPts = (() => { let s = 0; for (let L = 3; L <= PRO.memBest; L++) s += L * 30; return s; })();
-const PRO_PTS = { reflex: score.reflex(PRO.reflexAvg), aim: score.aim(PRO.aimHits, PRO.aimAcc, PRO.aimBulls), mem: score.mem(proMemPts) };
-PRO_PTS.total = PRO_PTS.reflex + PRO_PTS.aim + PRO_PTS.mem;
+const ROUND = { reflexTries: 6, aimTime: 20000, memTime: 25000, finTime: 12000 };
+// Pro benchmark: what a strong competitive player is expected to reach (editable estimate,
+// calibrated with simulated runs — see tests/calibrate.py).
+// Simulated runs (23/12/2026): perfect bot 11.6k, bot "pro" 6.8k–8.5k (superhuman aim), casual bot 3.6k.
+const PRO = { reflexAvg: 210, aimHits: 26, memBest: 7, finHits: 16 };
+const PRO_PTS = { reflex: 1650, aim: 2000, mem: 1290, fin: 1700 };
+PRO_PTS.total = PRO_PTS.reflex + PRO_PTS.aim + PRO_PTS.mem + PRO_PTS.fin;
 
 /* ---------- storage ---------- */
 function load(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }
@@ -201,7 +204,7 @@ function pollPad(dt) {
 
 /* ---------- flow ---------- */
 let mode = 'solo', players = [], playerIdx = 0, res = null, savedName = '';
-const newResult = () => ({ reflex: { times: [], avg: 0, pts: 0 }, aim: { hits: 0, shots: 0, acc: 0, bulls: 0, pts: 0 }, mem: { best: 0, pts: 0 }, total: 0 });
+const newResult = () => ({ reflex: { times: [], avg: 0, ok: 0, pts: 0 }, aim: { hits: 0, shots: 0, acc: 0, bulls: 0, gold: 0, pts: 0 }, mem: { best: 0, pts: 0 }, fin: { hits: 0, traps: 0, pts: 0 }, total: 0 });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function attract() {
@@ -218,7 +221,8 @@ async function runRounds() {
   await intro(1); await roundReflex();
   await intro(2); await roundAim();
   await intro(3); await roundMemory();
-  res.total = res.reflex.pts + res.aim.pts + res.mem.pts;
+  await intro(4); await roundFinal();
+  res.total = sumPts();
   if (mode === 'duel' && playerIdx === 0) { playerIdx = 1; res = players[1]; await handOver(); return runRounds(); }
   if (mode === 'duel') return duelResults();
   results();
@@ -230,6 +234,7 @@ function demoHTML(n) {
   const arrow = '<span class="demo-arrow">→</span>';
   if (n === 1) return step(`<svg viewBox="0 0 100 100"><path d="M22 70l16-30 16 30z" fill="#ff3d9a"/><rect x="56" y="22" width="24" height="24" rx="3" fill="#7a3cff"/><circle cx="68" cy="70" r="12" fill="#ffc94d"/><path d="M30 18l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z" fill="#ff3d9a"/></svg>`, `1 · <b>${t('d1a')}</b>`) + arrow + step(`<svg viewBox="0 0 100 100"><path d="M50 12l11 24 26 3-19 18 5 26-23-13-23 13 5-26-19-18 26-3z" fill="#19c3ff"/></svg>`, `2 · <b>${t('d1b')}</b>`);
   if (n === 2) return step(`<svg viewBox="0 0 100 100"><rect x="47" y="66" width="6" height="26" fill="#8a96ad"/><circle cx="50" cy="42" r="32" fill="#f4f6fb"/><circle cx="50" cy="42" r="25" fill="#ff3b5c"/><circle cx="50" cy="42" r="18" fill="#f4f6fb"/><circle cx="50" cy="42" r="11" fill="#ff3b5c"/><circle cx="50" cy="42" r="5" fill="#ffc94d"/></svg>`, `1 · <b>${t('d2a')}</b>`) + arrow + step(`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="#f4f6fb"/><circle cx="50" cy="50" r="26" fill="#ff3b5c"/><circle cx="50" cy="50" r="18" fill="#f4f6fb"/><circle cx="50" cy="50" r="10" fill="#ff3b5c"/><circle cx="50" cy="50" r="5" fill="#ffc94d"/><circle cx="51" cy="49" r="4" fill="#0a111d"/><path d="M51 32v8M51 58v8M33 49h8M61 49h8" stroke="#0a111d" stroke-width="3" stroke-linecap="round"/></svg>`, `2 · <b>${t('d2b')}</b>`);
+  if (n === 4) return step(`<svg viewBox="0 0 100 100"><path d="M28 14l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z" fill="#19c3ff"/><circle cx="70" cy="34" r="18" fill="#f4f6fb"/><circle cx="70" cy="34" r="12" fill="#ff3b5c"/><circle cx="70" cy="34" r="5" fill="#ffc94d"/><circle cx="44" cy="72" r="16" fill="#fff3c4"/><circle cx="44" cy="72" r="10" fill="#ffb400"/><circle cx="44" cy="72" r="4" fill="#ff3b5c"/></svg>`, `1 · <b>${t('d4a')}</b>`) + arrow + step(`<svg viewBox="0 0 100 100"><path d="M50 12l11 24 26 3-19 18 5 26-23-13-23 13 5-26-19-18 26-3z" fill="#ff3d9a"/><path d="M22 22l56 56M78 22L22 78" stroke="#ff4d6d" stroke-width="8" stroke-linecap="round"/></svg>`, `2 · <b>${t('d4b')}</b>`);
   const seq = (cls) => `<div class="demo-seq">${['up', 'right', 'down'].map((d) => `<i class="${cls}">${ICON[d]}</i>`).join('')}</div>`;
   return step(seq(''), `1 · <b>${t('d3a')}</b>`) + arrow + step(ICON.hand, `2 · <b>${t('d3b')}</b>`);
 }
@@ -238,12 +243,12 @@ function intro(n) {
     show('s-intro');
     $('#countdown').classList.remove('on');
     $('#intro-step').textContent = (mode === 'duel' ? t('player', playerIdx + 1) + ' · ' : '') + t('stepOf', n);
-    $('#intro-num').textContent = '0' + n;
+    $('#intro-num').textContent = n === 4 ? '★' : '0' + n;
     $('#intro-title').textContent = t('r' + n);
     $('#intro-text').innerHTML = t(`r${n}how`);
     $('#intro-rules').innerHTML = t(`r${n}rules`).map((r) => `<li>${r}</li>`).join('');
     $('#intro-demo').innerHTML = demoHTML(n);
-    A().screen({ kicker: t('stepOf', n), big: '0' + n, sub: t('r' + n), accent: '#19c3ff' });
+    A().screen({ kicker: t('stepOf', n), big: n === 4 ? '★' : '0' + n, sub: t('r' + n), accent: '#19c3ff' });
     $('#btn-ready span').textContent = t('ready');
     let started = false;
     const go = async () => {
@@ -276,11 +281,11 @@ function playScreen(which, n) {
   show('s-play');
   $$('.stage>*').forEach((el) => el.classList.toggle('on', el.id === which));
   roundName = (mode === 'duel' ? t('player', playerIdx + 1) + ' · ' : '') + t('r' + n);
-  $('#hud-round').textContent = t('stepOf', n) + ' · ' + t('r' + n);
+  $('#hud-round').textContent = n === 4 ? t('r4') : t('stepOf', n) + ' · ' + t('r' + n);
   $('#hud-tip').textContent = t('tip' + n);
   $('#hud-player').textContent = mode === 'duel' ? 'P' + (playerIdx + 1) : '';
   $$('[data-i18n="points"]').forEach((e) => { e.textContent = t('points'); });
-  setPoints(res.reflex.pts + res.aim.pts + res.mem.pts);
+  setPoints(sumPts()); resetCombo();
   setBar(1);
 }
 const setBar = (f) => { $('#hud-time').style.transform = `scaleX(${clamp(f, 0, 1)})`; A().bar(clamp(f, 0, 1)); };
@@ -311,82 +316,97 @@ function shapePath(cx, kind, r) {
   cx.closePath();
 }
 
-/* ----- result card shown at the end of rounds 1 and 2 ----- */
-function roundSummary(kicker, big, bigSub, lines) {
+/* ----- streak multiplier + toasts (shared by every round) ----- */
+let combo = 0, prevMult = 1;
+const mult = () => (combo >= 6 ? 3 : combo >= 3 ? 2 : 1);
+const sumPts = () => res.reflex.pts + res.aim.pts + res.mem.pts + res.fin.pts;
+function drawCombo() {
+  const el = $('#hud-combo'), m = mult();
+  el.innerHTML = combo >= 2 ? `<b>x${m}</b><span>${t('streak')} ${combo}</span>` : '';
+  el.className = 'hud-combo' + (m > 1 ? ' m' + m : '');
+  if (m > prevMult) { void el.offsetWidth; el.classList.add('pop'); toast(t('multUp', m), m === 3 ? 'gold' : ''); beep(m === 3 ? 1568 : 1319, 0.12, 'triangle', 0.1); }
+  prevMult = m;
+}
+function comboHit() { combo++; drawCombo(); }
+function comboBreak() { if (combo >= 3) beep(150, 0.12, 'triangle', 0.06); combo = 0; drawCombo(); }
+function resetCombo() { combo = 0; prevMult = 1; drawCombo(); }
+function toast(txt, cls = '') {
+  const el = document.createElement('div'); el.className = 'toast ' + cls; el.textContent = txt;
+  $('#stage').appendChild(el); setTimeout(() => el.remove(), 1500);
+}
+
+/* ----- result card shown at the end of each round ----- */
+function roundSummary(kicker, big, lines) {
   return new Promise((ok) => {
     const el = document.createElement('div'); el.className = 'sumcard';
-    el.innerHTML = `<p class="sum-k">${kicker}</p><p class="sum-big">${big}<small>${bigSub}</small></p>${lines.map((l) => `<p class="sum-l">${l}</p>`).join('')}<p class="sum-tap">${t('tapNext')}</p>`;
+    el.innerHTML = `<p class="sum-k">${kicker}</p><p class="sum-big">${big}</p>${lines.map((l) => `<p class="sum-l">${l}</p>`).join('')}<p class="sum-tap">${t('tapNext')}</p>`;
     $('#stage').appendChild(el); beep(780, 0.08); setTimeout(() => beep(1040, 0.1), 110);
     const shown = performance.now(); let gone = false;
-    const end = () => { if (gone || performance.now() - shown < 900) return; gone = true; el.remove(); handler = null; ok(); };
-    handler = (k) => { if (k === 'tap') end(); };
+    // a player still tapping fast from the round must not skip the card by accident
+    const end = (force) => { if (gone || (!force && performance.now() - shown < 1300)) return; gone = true; el.remove(); handler = null; ok(); };
+    handler = (k) => { if (k === 'confirm') end(); };
     el.addEventListener('pointerdown', (e) => { e.preventDefault(); end(); });
-    setTimeout(end, 2800);
+    setTimeout(() => end(true), 3200);
   });
 }
 
-/* ----- round 1: reflexes (go / no-go: only the blue star counts) ----- */
+/* ----- round 1: reflexes (go / no-go: only the blue star counts; gets faster every try) ----- */
 function roundReflex() {
   return new Promise((done) => {
     playScreen('reflex', 1);
     const padEl = $('#reflex-pad'), lab = $('#reflex-label'), sub = $('#reflex-sub'), triesEl = $('#tries');
     const C = canvasFit($('#reflex-fx'));
-    let state = 'pause', goAt = 0, timer = 0, trapTimer = 0, tries = 0, running = true, nextFig = 0, star = null;
+    const N = ROUND.reflexTries;
+    let state = 'pause', goAt = 0, timer = 0, trapTimers = [], tries = 0, running = true, nextFig = 0, star = null;
     let figs = [];
     const marks = [];
+    const lvl = () => clamp(tries / (N - 1), 0, 1);
     const DECOY = [['tri', '#ff3d9a'], ['sq', '#7a3cff'], ['circle', '#ffc94d'], ['hex', '#8a96ad'], ['tri', '#7a3cff'], ['circle', '#ff3d9a'], ['sq', '#ffc94d']];
     const size = () => clamp(Math.min(C.W, C.H) * 0.075, 18, 56);
     const fly = (kind, color, now, opt = {}) => {
       const dir = Math.random() < 0.5 ? 1 : -1, r = size() * (opt.big ? 1.25 : 0.7 + Math.random() * 0.5);
+      const dur = (opt.slow ? 2600 : 1500 + Math.random() * 1300) / (1 + lvl() * 0.9);
       figs.push({ kind, color, r, dir, x: dir > 0 ? -r * 1.5 : C.W + r * 1.5, y: C.H * (0.3 + Math.random() * 0.62),
-        vx: dir * C.W / (opt.slow ? 2600 : 1500 + Math.random() * 1300), rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.004, born: now });
+        vx: dir * C.W / dur, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.004 * (1 + lvl()), born: now });
     };
-    const drawTries = () => { triesEl.innerHTML = Array.from({ length: ROUND.reflexTries }, (_, i) => `<i class="${marks[i] || (i === tries ? 'cur' : '')}">${marks[i] === 'ok' ? '✓' : marks[i] === 'bad' ? '✕' : i + 1}</i>`).join(''); };
+    const drawTries = () => { triesEl.innerHTML = Array.from({ length: N }, (_, i) => `<i class="${marks[i] || (i === tries ? 'cur' : '')}">${marks[i] === 'ok' ? '✓' : marks[i] === 'bad' ? '✕' : i + 1}</i>`).join(''); };
     const set = (cls, a, b) => { padEl.className = 'reflex-pad ' + cls; lab.textContent = a; sub.textContent = b || ''; };
     const arm = () => {
       state = 'wait'; star = null; drawTries(); set('wait', t('wait'), t('waitSub'));
-      const delay = 900 + Math.random() * 1500;
-      // from the 2nd try on, a pink star (trap) sometimes crosses before the real one
-      if (tries >= 1 && Math.random() < 0.6) trapTimer = setTimeout(() => { if (state === 'wait') fly('star', '#ff3d9a', performance.now(), { big: true, slow: true }); }, delay * (0.3 + Math.random() * 0.35));
+      if (tries === 2) toast(t('faster')); else if (tries === 4) toast(t('evenFaster'), 'gold');
+      const delay = 1500 + Math.random() * 2000;
+      // traps: pink stars that look like the target; more of them as it gets harder
+      const traps = tries === 0 ? 0 : (Math.random() < 0.4 + lvl() * 0.5 ? 1 : 0) + (lvl() > 0.6 && Math.random() < 0.5 ? 1 : 0);
+      trapTimers = Array.from({ length: traps }, (_, i) => setTimeout(() => { if (state === 'wait') fly('star', '#ff3d9a', performance.now(), { big: true, slow: i === 0 }); }, delay * (0.2 + Math.random() * 0.55)));
       timer = setTimeout(() => {
         state = 'go'; goAt = performance.now(); set('go', t('go'), t('goSub')); beep(880, 0.05, 'square', 0.08);
-        const r = size() * 1.5;
-        star = { x: C.W * (0.25 + Math.random() * 0.5), y: C.H * (0.45 + Math.random() * 0.35), r, born: goAt, rot: 0, vx: (Math.random() < 0.5 ? -1 : 1) * C.W / 4000 };
-        timer = setTimeout(() => { if (state === 'go') { state = 'pause'; star = null; beep(200, 0.12, 'triangle', 0.06); set('early', t('missed'), t('missedSub')); A().react('miss'); record(600, false); } }, 2000);
+        const r = size() * (1.5 - lvl() * 0.45);
+        star = { x: C.W * (0.25 + Math.random() * 0.5), y: C.H * (0.45 + Math.random() * 0.35), r, born: goAt, rot: 0, vx: (Math.random() < 0.5 ? -1 : 1) * C.W / (4000 - lvl() * 2400) };
+        timer = setTimeout(() => { if (state === 'go') { state = 'pause'; star = null; beep(200, 0.12, 'triangle', 0.06); comboBreak(); set('early', t('missed'), t('missedSub')); A().react('miss'); record(600, false); } }, 2000 - lvl() * 500);
       }, delay);
     };
     const record = (ms, ok) => {
       res.reflex.times.push(ms); marks[tries] = ok ? 'ok' : 'bad'; tries++;
-      drawTries(); setBar(1 - tries / ROUND.reflexTries);
-      if (tries >= ROUND.reflexTries) {
-        const avg = res.reflex.times.reduce((a, b) => a + b, 0) / tries;
-        res.reflex.avg = Math.round(avg); res.reflex.pts = score.reflex(avg);
-        setPoints(res.reflex.pts);
+      drawTries(); setBar(1 - tries / N);
+      if (tries >= N) {
+        res.reflex.avg = Math.round(res.reflex.times.reduce((a, b) => a + b, 0) / tries);
+        res.reflex.ok = marks.filter((m) => m === 'ok').length;
         handler = null;
         setTimeout(async () => {
-          const okN = marks.filter((m) => m === 'ok').length;
-          await roundSummary(t('sumTitle') + ' · ' + t('r1'), t('sumBigStars', okN, ROUND.reflexTries), '', [t('sumStars', okN, ROUND.reflexTries), t('sumAvg', res.reflex.avg)]);
+          await roundSummary(t('sumTitle') + ' · ' + t('r1'), `${res.reflex.ok}/${N}`, [t('sumStars', res.reflex.ok, N), t('sumAvg', res.reflex.avg), t('sumPts', fmt(res.reflex.pts))]);
           running = false; window.removeEventListener('resize', C.fit); done();
-        }, 1100);
-      } else setTimeout(arm, 900);
+        }, 1500);
+      } else setTimeout(arm, 1500);
     };
-    const offStar = [];
-    window.__ponStar = () => { if (!star || star.hitAt) return null; const r = $('#reflex-fx').getBoundingClientRect(); return { x: r.left + star.x, y: r.top + star.y, r: star.r }; };
-    // A touch/click must land on the star; keyboard Space and gamepad A (no position) still count, for booth buttons.
-    const onStar = (d) => {
-      if (!d || d.x == null || !star) return true;
-      const r = $('#reflex-fx').getBoundingClientRect(), x = d.x - r.left, y = d.y - r.top;
-      if (Math.hypot(x - star.x, y - star.y) <= star.r * 1.35 + 10) return true;
-      offStar.push({ x, y, at: performance.now() }); beep(170, 0.06, 'triangle', 0.05);
-      return false;
-    };
-    handler = (k, d) => {
+    handler = (k) => {
       if (k !== 'tap') return;
-      if (state === 'wait') { clearTimeout(timer); clearTimeout(trapTimer); state = 'pause'; beep(180, 0.15, 'sawtooth', 0.08); set('early', t('wrong'), t('wrongSub')); A().react('miss'); record(600, false); return; }
+      if (state === 'wait') { clearTimeout(timer); trapTimers.forEach(clearTimeout); state = 'pause'; beep(180, 0.15, 'sawtooth', 0.08); comboBreak(); set('early', t('wrong'), t('wrongSub')); A().react('miss'); record(600, false); return; }
       if (state === 'go') {
-        if (!onStar(d)) return;
         clearTimeout(timer); const ms = Math.round(performance.now() - goAt); state = 'pause'; beep(1200, 0.05);
-        if (star) { star.hitAt = performance.now(); star.ms = ms; }
+        comboHit();
+        const gain = Math.round(40 + 160 * clamp((550 - ms) / 380, 0, 1)) * mult();
+        res.reflex.pts += gain; setPoints(sumPts());
+        if (star) { star.hitAt = performance.now(); star.ms = ms; star.gain = gain; }
         set('done', t('hitMs', ms), t('rate', ms)); A().react(ms < 330 ? 'hit' : 'soft'); record(ms, true);
       }
     };
@@ -395,7 +415,7 @@ function roundReflex() {
     const frame = (now) => {
       if (!running) return;
       const dt = Math.min(50, now - last); last = now;
-      if (now >= nextFig && figs.length < 7) { const d = DECOY[Math.floor(Math.random() * DECOY.length)]; fly(d[0], d[1], now); nextFig = now + 260 + Math.random() * 420; }
+      if (now >= nextFig && figs.length < 7 + Math.round(lvl() * 5)) { const d = DECOY[Math.floor(Math.random() * DECOY.length)]; fly(d[0], d[1], now); nextFig = now + (260 + Math.random() * 420) * (1 - lvl() * 0.45); }
       const { cx, W, H } = C;
       cx.clearRect(0, 0, W, H);
       figs = figs.filter((f) => f.x > -f.r * 2 && f.x < W + f.r * 2);
@@ -403,12 +423,6 @@ function roundReflex() {
         f.x += f.vx * dt; f.rot += f.vr * dt;
         cx.save(); cx.translate(f.x, f.y); cx.rotate(f.rot); shapePath(cx, f.kind, f.r);
         cx.globalAlpha = 0.9; cx.fillStyle = f.color; cx.fill(); cx.restore();
-      }
-      for (let i = offStar.length - 1; i >= 0; i--) {
-        const p = offStar[i], a = 1 - (now - p.at) / 450;
-        if (a <= 0) { offStar.splice(i, 1); continue; }
-        cx.globalAlpha = a; cx.strokeStyle = '#ff4d6d'; cx.lineWidth = 3; cx.lineCap = 'round';
-        cx.beginPath(); cx.moveTo(p.x - 8, p.y - 8); cx.lineTo(p.x + 8, p.y + 8); cx.moveTo(p.x + 8, p.y - 8); cx.lineTo(p.x - 8, p.y + 8); cx.stroke(); cx.globalAlpha = 1;
       }
       if (star) {
         const k = clamp((now - star.born) / 90, 0, 1);
@@ -420,15 +434,16 @@ function roundReflex() {
         shapePath(cx, 'star', star.r * s); cx.fillStyle = '#19c3ff'; cx.fill();
         cx.shadowBlur = 0; cx.lineWidth = 3; cx.strokeStyle = '#eef4ff'; cx.stroke(); cx.restore();
         if (star.hitAt) {
-          // one expanding ring, then a steady ring with a check mark and the time
-          const h = clamp((now - star.hitAt) / 450, 0, 1), rr = star.r * (1.4 + h * 0.5);
+          const h = clamp((now - star.hitAt) / 450, 0, 1), rr = Math.max(star.r * (1.4 + h * 0.5), 40);
           cx.lineWidth = 4; cx.strokeStyle = '#3ddc97'; cx.beginPath(); cx.arc(star.x, star.y, rr, 0, Math.PI * 2); cx.stroke();
           const bx = star.x + rr * 0.72, by = star.y - rr * 0.72, br = Math.max(14, star.r * 0.42);
           cx.fillStyle = '#3ddc97'; cx.beginPath(); cx.arc(bx, by, br, 0, Math.PI * 2); cx.fill();
           cx.strokeStyle = '#04160e'; cx.lineWidth = Math.max(3, br * 0.22); cx.lineCap = 'round'; cx.lineJoin = 'round';
           cx.beginPath(); cx.moveTo(bx - br * 0.45, by); cx.lineTo(bx - br * 0.1, by + br * 0.35); cx.lineTo(bx + br * 0.5, by - br * 0.35); cx.stroke();
-          cx.fillStyle = '#eef4ff'; cx.font = `700 ${Math.round(clamp(star.r * 0.55, 18, 34))}px Chakra, sans-serif`; cx.textAlign = 'center';
-          cx.fillText(star.ms + ' ms', star.x, star.y + rr + Math.max(24, star.r * 0.6));
+          const fs = Math.round(clamp(star.r * 0.55, 18, 34));
+          cx.textAlign = 'center'; cx.font = `700 ${fs}px Chakra, sans-serif`;
+          cx.fillStyle = '#eef4ff'; cx.fillText(star.ms + ' ms', star.x, star.y + rr + fs + 6);
+          cx.fillStyle = '#ffc94d'; cx.fillText('+' + star.gain, star.x, star.y + rr + fs * 2 + 12);
         }
       }
       requestAnimationFrame(frame);
@@ -438,18 +453,34 @@ function roundReflex() {
   });
 }
 
-/* ----- round 2: aim (shooting gallery: pop-up and sliding targets on rails) ----- */
-function drawTarget(cx, tg, r, flip, now) {
+/* ----- round 2: aim (shooting gallery that speeds up; golden targets from 6 s) ----- */
+function drawTarget(cx, tg, r, flip) {
   // flip: 0 = lying flat (hidden), 1 = upright. Hinged at the rail.
-  const postH = r * 0.9, baseY = tg.rail;
-  cx.save(); cx.translate(tg.x, baseY); cx.scale(1, flip);
-  cx.fillStyle = '#5a6884'; cx.fillRect(-r * 0.09, -postH, r * 0.18, postH);
+  const postH = r * 0.9;
+  cx.save(); cx.translate(tg.x, tg.rail + (tg.dy || 0)); cx.scale(1, flip);
+  cx.fillStyle = tg.gold ? '#b8862a' : '#5a6884'; cx.fillRect(-r * 0.09, -postH, r * 0.18, postH);
   cx.translate(0, -postH - r);
-  const rings = [['#f4f6fb', 1], ['#ff3b5c', 0.8], ['#f4f6fb', 0.6], ['#ff3b5c', 0.4], ['#ffc94d', 0.2]];
-  for (const [c, k] of rings) { cx.beginPath(); cx.arc(0, 0, r * k, 0, Math.PI * 2); cx.fillStyle = c; cx.fill(); }
+  const rings = tg.gold
+    ? [['#fff3c4', 1], ['#ffb400', 0.8], ['#fff3c4', 0.6], ['#ffb400', 0.4], ['#ff3b5c', 0.2]]
+    : [['#f4f6fb', 1], ['#ff3b5c', 0.8], ['#f4f6fb', 0.6], ['#ff3b5c', 0.4], ['#ffc94d', 0.2]];
+  if (tg.gold) { cx.shadowColor = 'rgba(255,201,77,.9)'; cx.shadowBlur = 22; }
+  for (const [c, k] of rings) { cx.beginPath(); cx.arc(0, 0, r * k, 0, Math.PI * 2); cx.fillStyle = c; cx.fill(); cx.shadowBlur = 0; }
   cx.lineWidth = 2; cx.strokeStyle = 'rgba(10,17,29,.55)'; cx.beginPath(); cx.arc(0, 0, r, 0, Math.PI * 2); cx.stroke();
   for (const h of tg.holes) { cx.beginPath(); cx.arc(h.x * r, h.y * r, Math.max(3, r * 0.09), 0, Math.PI * 2); cx.fillStyle = '#0a111d'; cx.fill(); }
   cx.restore();
+}
+function drawPops(cx, pops, now) {
+  for (const p of pops) {
+    const k = (now - p.at) / 750;
+    cx.globalAlpha = 1 - k; cx.fillStyle = p.color || '#eef4ff'; cx.textAlign = 'center';
+    cx.font = `700 ${p.big ? 26 : 21}px Chakra, sans-serif`;
+    cx.fillText(p.txt, p.x, p.y - k * 30); cx.globalAlpha = 1;
+  }
+}
+function drawPadCursor(cx, W, H) {
+  if (!pad.active) return;
+  const x = pad.x * W, y = pad.y * H; cx.strokeStyle = '#ffc94d'; cx.lineWidth = 2;
+  cx.beginPath(); cx.arc(x, y, 12, 0, Math.PI * 2); cx.moveTo(x - 20, y); cx.lineTo(x + 20, y); cx.moveTo(x, y - 20); cx.lineTo(x, y + 20); cx.stroke();
 }
 function roundAim() {
   return new Promise((done) => {
@@ -461,18 +492,19 @@ function roundAim() {
       const r = R(), n = C.H > 9 * r * 1.15 ? 3 : 2, top = r * 3.2, gap = (C.H - top - r * 0.6) / Math.max(1, n - 1);
       return Array.from({ length: n }, (_, i) => (n === 1 ? C.H * 0.7 : top + gap * i));
     };
-    let targets = [], marks = [], pops = [], start = performance.now(), nextSpawn = 0, running = true, last = start;
+    let targets = [], marks = [], pops = [], start = performance.now(), nextSpawn = 0, running = true, last = start, said = {};
     pad.x = 0.5; pad.y = 0.5; pad.active = false;
     const label = () => { countEl.textContent = t('hitsLbl', res.aim.hits) + (res.aim.bulls ? ' · ' + t('bull').replace(/[¡!]/g, '') + ' ' + res.aim.bulls : ''); };
     label();
     const spawn = (now) => {
       const rs = rails(), row = Math.floor(Math.random() * rs.length), r = R();
-      const busy = targets.filter((tg) => tg.row === row).length;
-      if (busy >= 2) return;
-      const elapsed = now - start, life = 2300 - clamp(elapsed / ROUND.aimTime, 0, 1) * 500;
-      if (Math.random() < 0.45) {
-        const dir = Math.random() < 0.5 ? 1 : -1;
-        targets.push({ type: 'slide', row, rail: rs[row], r, x: dir > 0 ? -r : C.W + r, vx: dir * C.W / (3400 + Math.random() * 1000), born: now, holes: [] });
+      if (targets.filter((tg) => tg.row === row).length >= 2) return;
+      const f = clamp((now - start) / ROUND.aimTime, 0, 1), life = 1500 - f * 500;
+      const gold = now - start > 6000 && Math.random() < 0.28;
+      if (gold || Math.random() < 0.4 + f * 0.25) {
+        const dir = Math.random() < 0.5 ? 1 : -1, rr = gold ? r * 0.78 : r;
+        const dur = (gold ? 1500 : 2300 + Math.random() * 900) / (1 + f * 0.7);
+        targets.push({ type: 'slide', gold, row, rail: rs[row], r: rr, x: dir > 0 ? -rr : C.W + rr, vx: dir * C.W / dur, born: now, holes: [] });
       } else {
         const m = r * 1.3;
         let x = m + Math.random() * (C.W - 2 * m), tries = 0;
@@ -488,7 +520,7 @@ function roundAim() {
       if (a > tg.life - 160) return clamp((tg.life - a) / 160, 0, 1);
       return 1;
     };
-    const center = (tg) => ({ x: tg.x, y: tg.rail - tg.r * 0.9 - tg.r });
+    const center = (tg) => ({ x: tg.x, y: tg.rail + (tg.dy || 0) - tg.r * 0.9 - tg.r });
     const shoot = (x, y) => {
       res.aim.shots++;
       const now = performance.now();
@@ -497,16 +529,19 @@ function roundAim() {
         if (tg.downAt || flipOf(tg, now) < 0.6) continue;
         const c = center(tg), d = Math.hypot(x - c.x, y - c.y);
         if (d <= tg.r + 6) {
-          const k = Math.min(d, tg.r) / tg.r, bull = k <= 0.22;
+          const bull = Math.min(d, tg.r) / tg.r <= 0.22;
           tg.holes.push({ x: (x - c.x) / tg.r, y: (y - c.y) / tg.r }); tg.downAt = now;
-          res.aim.hits++; if (bull) res.aim.bulls++;
-          beep(bull ? 1320 : 990, bull ? 0.07 : 0.04); A().react('hit');
-          pops.push({ x: c.x, y: c.y - tg.r - 8, at: now, txt: bull ? t('bull') : '+1', bull });
-          label();
-          setPoints(res.reflex.pts + score.aim(res.aim.hits, res.aim.hits / res.aim.shots, res.aim.bulls));
+          res.aim.hits++; if (bull) res.aim.bulls++; if (tg.gold) res.aim.gold++;
+          comboHit();
+          const gain = ((tg.gold ? 50 : 20) + (bull ? 15 : 0)) * mult();
+          res.aim.pts += gain;
+          beep(tg.gold ? 1568 : bull ? 1320 : 990, bull || tg.gold ? 0.07 : 0.04); A().react('hit');
+          pops.push({ x: c.x, y: c.y - tg.r - 8, at: now, txt: (bull ? t('bull') + ' ' : '') + '+' + gain, big: bull || tg.gold, color: tg.gold || bull ? '#ffc94d' : '#eef4ff' });
+          label(); setPoints(sumPts());
           return;
         }
       }
+      comboBreak();
       marks.push({ x, y, at: now }); beep(200, 0.05, 'triangle', 0.05);
     };
     const onDown = (e) => { e.preventDefault(); const r = cv.getBoundingClientRect(); lastInput = performance.now(); shoot(e.clientX - r.left, e.clientY - r.top); };
@@ -514,13 +549,15 @@ function roundAim() {
     handler = (k, d) => { if (k === 'tap' && d && d.pad) shoot(pad.x * C.W, pad.y * C.H); };
     const onResize = () => { C.fit(); const rs = rails(); for (const tg of targets) tg.rail = rs[Math.min(tg.row, rs.length - 1)]; };
     window.addEventListener('resize', onResize);
-    window.__ponTargets = () => { const r = cv.getBoundingClientRect(), now = performance.now(); return targets.filter((tg) => !tg.downAt && flipOf(tg, now) >= 0.9 && tg.x > 0 && tg.x < C.W).map((tg) => { const c = center(tg); return { x: r.left + c.x, y: r.top + c.y }; }); };
+    window.__ponTargets = () => { const r = cv.getBoundingClientRect(), now = performance.now(); return targets.filter((tg) => !tg.downAt && flipOf(tg, now) >= 0.9 && tg.x > 0 && tg.x < C.W).map((tg) => { const c = center(tg); return { x: r.left + c.x, y: r.top + c.y, gold: !!tg.gold }; }); };
     const frame = (now) => {
       if (!running) return;
       const dt = Math.min(50, now - last); last = now;
-      const left = ROUND.aimTime - (now - start);
+      const el = now - start, left = ROUND.aimTime - el, f = clamp(el / ROUND.aimTime, 0, 1);
       setBar(left / ROUND.aimTime);
-      if (now >= nextSpawn && targets.length < 3) { spawn(now); nextSpawn = now + 650 + Math.random() * 500; }
+      if (el > 6000 && !said.gold) { said.gold = 1; toast(t('goldOn'), 'gold'); }
+      if (el > 13000 && !said.fast) { said.fast = 1; toast(t('faster')); }
+      if (now >= nextSpawn && targets.length < 3 + (f > 0.5 ? 1 : 0)) { spawn(now); nextSpawn = now + (420 + Math.random() * 380) * (1 - f * 0.45); }
       const { cx, W, H } = C;
       targets = targets.filter((tg) => {
         if (tg.downAt) return now - tg.downAt < 260;
@@ -529,39 +566,28 @@ function roundAim() {
       });
       cx.clearRect(0, 0, W, H);
       const rs = rails();
-      // rails: back to front so lower rows overlap the upper ones
       for (let row = 0; row < rs.length; row++) {
         const y = rs[row];
         for (const tg of targets) {
           if (tg.row !== row) continue;
           if (tg.type === 'slide' && !tg.downAt) tg.x += tg.vx * dt;
-          drawTarget(cx, tg, tg.r, flipOf(tg, now), now);
+          if (tg.gold && !tg.downAt) tg.dy = -Math.abs(Math.sin((now - tg.born) / 170)) * tg.r * 0.9;
+          drawTarget(cx, tg, tg.r, flipOf(tg, now));
         }
         cx.fillStyle = 'rgba(8,12,34,.92)'; cx.fillRect(0, y, W, Math.max(10, R() * 0.32));
         cx.fillStyle = row % 2 ? '#ff3d9a' : '#19c3ff'; cx.fillRect(0, y, W, 3);
         cx.fillStyle = 'rgba(238,244,255,.18)';
-        for (let x = (now * 0.04 * (row % 2 ? -1 : 1)) % 40; x < W; x += 40) cx.fillRect(x < 0 ? x + 40 : x, y + 6, 14, 2);
+        for (let x = (now * 0.04 * (1 + f) * (row % 2 ? -1 : 1)) % 40; x < W; x += 40) cx.fillRect(x < 0 ? x + 40 : x, y + 6, 14, 2);
       }
       marks = marks.filter((p) => now - p.at < 420);
       for (const p of marks) { cx.globalAlpha = 1 - (now - p.at) / 420; cx.fillStyle = '#8a96ad'; cx.beginPath(); cx.arc(p.x, p.y, 4, 0, Math.PI * 2); cx.fill(); cx.globalAlpha = 1; }
-      pops = pops.filter((p) => now - p.at < 650);
-      for (const p of pops) {
-        const k = (now - p.at) / 650;
-        cx.globalAlpha = 1 - k; cx.fillStyle = p.bull ? '#ffc94d' : '#eef4ff';
-        cx.font = `700 ${p.bull ? 24 : 20}px Chakra, sans-serif`; cx.textAlign = 'center';
-        cx.fillText(p.txt, p.x, p.y - k * 26); cx.globalAlpha = 1;
-      }
-      if (pad.active) {
-        const x = pad.x * W, y = pad.y * H; cx.strokeStyle = '#ffc94d'; cx.lineWidth = 2;
-        cx.beginPath(); cx.arc(x, y, 12, 0, Math.PI * 2); cx.moveTo(x - 20, y); cx.lineTo(x + 20, y); cx.moveTo(x, y - 20); cx.lineTo(x, y + 20); cx.stroke();
-      }
+      pops = pops.filter((p) => now - p.at < 750); drawPops(cx, pops, now);
+      drawPadCursor(cx, W, H);
       if (left <= 0) {
-        running = false; cv.removeEventListener('pointerdown', onDown); window.removeEventListener('resize', onResize); handler = null;
-        const acc = res.aim.shots ? res.aim.hits / res.aim.shots : 0;
-        res.aim.acc = acc; res.aim.pts = score.aim(res.aim.hits, acc, res.aim.bulls);
-        setPoints(res.reflex.pts + res.aim.pts);
+        running = false; cv.removeEventListener('pointerdown', onDown); window.removeEventListener('resize', onResize); handler = null; window.__ponTargets = null;
+        res.aim.acc = res.aim.shots ? res.aim.hits / res.aim.shots : 0;
         setTimeout(async () => {
-          await roundSummary(t('sumTitle') + ' · ' + t('r2'), String(res.aim.hits), '', [t('sumHits', res.aim.hits), t('sumBulls', res.aim.bulls, Math.round(acc * 100))]);
+          await roundSummary(t('sumTitle') + ' · ' + t('r2'), String(res.aim.hits), [t('sumHits', res.aim.hits), t('sumBulls', res.aim.bulls, Math.round(res.aim.acc * 100)), t('sumPts', fmt(res.aim.pts))]);
           done();
         }, 600); return;
       }
@@ -571,14 +597,14 @@ function roundAim() {
   });
 }
 
-/* ----- round 3: call memory ----- */
+/* ----- round 3: call memory (shown faster as calls get longer) ----- */
 function roundMemory() {
   return new Promise((done) => {
     playScreen('memory', 3);
     const DIRS = ['up', 'down', 'left', 'right'], TONE = { up: 523, right: 659, down: 392, left: 784 };
     const box = $('#memory'), status = $('#mem-status'), seqEl = $('#mem-seq');
     const key = (d) => box.querySelector(`.key[data-dir="${d}"]`);
-    let L = 3, seq = [], pos = 0, elapsed = 0, lastTick = 0, phase = 'show', over = false, pts = 0;
+    let L = 3, seq = [], pos = 0, elapsed = 0, lastTick = 0, phase = 'show', over = false, saidFast = false;
     const say = (txt, cls) => { status.textContent = txt; status.className = 'mem-status ' + (cls || ''); };
     const tick = (now) => {
       if (over) return;
@@ -589,8 +615,11 @@ function roundMemory() {
     };
     const finish = () => {
       over = true; handler = null; box.classList.add('locked');
-      res.mem.pts = score.mem(pts); setPoints(res.reflex.pts + res.aim.pts + res.mem.pts);
-      setTimeout(() => { box.classList.remove('locked'); done(); }, 700);
+      setTimeout(async () => {
+        box.classList.remove('locked');
+        await roundSummary(t('sumTitle') + ' · ' + t('r3'), String(res.mem.best || 0), [t('sumMem', res.mem.best || 0), t('sumPts', fmt(res.mem.pts))]);
+        done();
+      }, 700);
     };
     const drawSeq = (showIdx = -1, bad = -1) => {
       seqEl.innerHTML = seq.map((d, i) => {
@@ -601,12 +630,14 @@ function roundMemory() {
     };
     const playSeq = async () => {
       phase = 'show'; box.classList.add('locked'); say(t('watch'), 'watch');
+      if (L >= 6 && !saidFast) { saidFast = true; toast(t('faster')); }
       seq = Array.from({ length: L }, () => DIRS[Math.floor(Math.random() * 4)]); pos = 0; drawSeq();
+      const on = Math.max(220, 430 - (L - 3) * 40), gap = Math.max(80, 140 - (L - 3) * 12);
       await sleep(500);
       for (let i = 0; i < seq.length; i++) {
         if (over) return;
         const d = seq[i]; key(d).classList.add('lit'); drawSeq(i); beep(TONE[d], 0.12);
-        await sleep(430); key(d).classList.remove('lit'); drawSeq(); await sleep(140);
+        await sleep(on); key(d).classList.remove('lit'); drawSeq(); await sleep(gap);
       }
       if (over) return;
       phase = 'input'; box.classList.remove('locked'); say(t('yourTurn')); drawSeq();
@@ -617,12 +648,14 @@ function roundMemory() {
       if (d === seq[pos]) {
         pos++; drawSeq(); beep(TONE[d], 0.08);
         if (pos === seq.length) {
-          pts += L * 30; res.mem.best = Math.max(res.mem.best, L);
-          setPoints(res.reflex.pts + res.aim.pts + score.mem(pts));
-          say(t('nice'), 'good'); A().react('hit'); L++; phase = 'pause'; setTimeout(playSeq, 650);
+          comboHit();
+          const gain = L * 30 * mult();
+          res.mem.pts += gain; res.mem.best = Math.max(res.mem.best, L);
+          setPoints(sumPts());
+          say(t('niceP', gain), 'good'); A().react('hit'); L++; phase = 'pause'; setTimeout(playSeq, 650);
         }
       } else {
-        drawSeq(-1, pos); beep(160, 0.2, 'sawtooth', 0.08);
+        drawSeq(-1, pos); beep(160, 0.2, 'sawtooth', 0.08); comboBreak();
         say(t('oops'), 'bad'); A().react('miss'); L = Math.max(3, L - 1); phase = 'pause'; setTimeout(playSeq, 900);
       }
     };
@@ -640,6 +673,107 @@ function roundMemory() {
   });
 }
 
+/* ----- round 4: final — stars, targets and golden targets all at once; pink stars are traps ----- */
+function roundFinal() {
+  return new Promise((done) => {
+    playScreen('finwrap', 4);
+    const cv = $('#fin'), countEl = $('#fin-count');
+    const C = canvasFit(cv);
+    const S = () => clamp(Math.min(C.W, C.H) * 0.065, 22, 50);
+    const KINDS = [['star', 0.32], ['target', 0.33], ['gold', 0.12], ['trap', 0.23]];
+    const VALUE = { star: 40, target: 30, gold: 80 };
+    let objs = [], pops = [], marks = [], start = performance.now(), last = start, nextSpawn = 0, running = true, saidLast = false;
+    pad.x = 0.5; pad.y = 0.5; pad.active = false;
+    const label = () => { countEl.textContent = t('hitsLbl', res.fin.hits) + (res.fin.traps ? ' · ' + t('trapsLbl', res.fin.traps) : ''); };
+    label();
+    const pick = () => { let r = Math.random(); for (const [k, p] of KINDS) { if ((r -= p) < 0) return k; } return 'star'; };
+    const spawn = (now) => {
+      const kind = pick(), r = S() * (kind === 'gold' ? 0.8 : kind === 'target' ? 1.05 : 1.1);
+      const dir = Math.random() < 0.5 ? 1 : -1, f = clamp((now - start) / ROUND.finTime, 0, 1);
+      const dur = (kind === 'gold' ? 1400 : 2000 + Math.random() * 900) / (1 + f * 0.6);
+      objs.push({ kind, r, x: dir > 0 ? -r : C.W + r, y0: C.H * (0.15 + Math.random() * 0.72), y: 0, vx: dir * C.W / dur,
+        amp: (kind === 'gold' ? 0.5 : 0.15 + Math.random() * 0.25) * r * 2, ph: Math.random() * 6, rot: Math.random() * 6, born: now });
+    };
+    const shoot = (x, y) => {
+      const now = performance.now();
+      for (let i = objs.length - 1; i >= 0; i--) {
+        const o = objs[i];
+        if (o.hitAt) continue;
+        const d = Math.hypot(x - o.x, y - o.y);
+        if (d > o.r + 8) continue;
+        o.hitAt = now;
+        if (o.kind === 'trap') {
+          res.fin.traps++; comboBreak();
+          res.fin.pts = Math.max(0, res.fin.pts - 60);
+          beep(150, 0.2, 'sawtooth', 0.09); A().react('miss');
+          pops.push({ x: o.x, y: o.y - o.r - 6, at: now, txt: t('trapHit'), big: true, color: '#ff4d6d' });
+        } else {
+          const bull = o.kind !== 'star' && Math.min(d, o.r) / o.r <= 0.22;
+          res.fin.hits++; comboHit();
+          const gain = (VALUE[o.kind] + (bull ? 20 : 0)) * mult();
+          res.fin.pts += gain;
+          beep(o.kind === 'gold' ? 1568 : 1175, 0.05); A().react('hit');
+          pops.push({ x: o.x, y: o.y - o.r - 6, at: now, txt: '+' + gain, big: o.kind === 'gold' || bull, color: o.kind === 'gold' || bull ? '#ffc94d' : '#eef4ff' });
+        }
+        label(); setPoints(sumPts());
+        return;
+      }
+      comboBreak(); marks.push({ x, y, at: now }); beep(200, 0.05, 'triangle', 0.05);
+    };
+    const onDown = (e) => { e.preventDefault(); const r = cv.getBoundingClientRect(); lastInput = performance.now(); shoot(e.clientX - r.left, e.clientY - r.top); };
+    cv.addEventListener('pointerdown', onDown);
+    handler = (k, d) => { if (k === 'tap' && d && d.pad) shoot(pad.x * C.W, pad.y * C.H); };
+    window.addEventListener('resize', C.fit);
+    window.__ponTargets = () => { const r = cv.getBoundingClientRect(); return objs.filter((o) => !o.hitAt && o.kind !== 'trap' && o.x > 0 && o.x < C.W).map((o) => ({ x: r.left + o.x, y: r.top + o.y })); };
+    const drawObj = (cx, o, now) => {
+      let s = 1, a = 1;
+      if (o.hitAt) { const h = clamp((now - o.hitAt) / 220, 0, 1); s = 1 + h * 0.4; a = 1 - h; }
+      cx.save(); cx.globalAlpha = a; cx.translate(o.x, o.y);
+      if (o.kind === 'star' || o.kind === 'trap') {
+        cx.rotate(o.rot); cx.shadowColor = o.kind === 'star' ? 'rgba(25,195,255,.8)' : 'rgba(255,61,154,.7)'; cx.shadowBlur = 18;
+        shapePath(cx, 'star', o.r * s); cx.fillStyle = o.kind === 'star' ? '#19c3ff' : '#ff3d9a'; cx.fill();
+        cx.shadowBlur = 0; cx.lineWidth = 2.5; cx.strokeStyle = '#eef4ff'; cx.stroke();
+      } else {
+        const rings = o.kind === 'gold'
+          ? [['#fff3c4', 1], ['#ffb400', 0.8], ['#fff3c4', 0.6], ['#ffb400', 0.4], ['#ff3b5c', 0.2]]
+          : [['#f4f6fb', 1], ['#ff3b5c', 0.8], ['#f4f6fb', 0.6], ['#ff3b5c', 0.4], ['#ffc94d', 0.2]];
+        if (o.kind === 'gold') { cx.shadowColor = 'rgba(255,201,77,.9)'; cx.shadowBlur = 20; }
+        for (const [c, k] of rings) { cx.beginPath(); cx.arc(0, 0, o.r * s * k, 0, Math.PI * 2); cx.fillStyle = c; cx.fill(); cx.shadowBlur = 0; }
+      }
+      cx.restore();
+    };
+    const frame = (now) => {
+      if (!running) return;
+      const dt = Math.min(50, now - last); last = now;
+      const el = now - start, left = ROUND.finTime - el, f = clamp(el / ROUND.finTime, 0, 1);
+      setBar(left / ROUND.finTime);
+      if (left < 3500 && !saidLast) { saidLast = true; toast(t('lastSecs'), 'gold'); }
+      if (now >= nextSpawn && objs.length < 6 + Math.round(f * 3)) { spawn(now); nextSpawn = now + (300 + Math.random() * 260) * (1 - f * 0.4); }
+      const { cx, W, H } = C;
+      objs = objs.filter((o) => (o.hitAt ? now - o.hitAt < 220 : o.x > -o.r * 2 && o.x < W + o.r * 2));
+      cx.clearRect(0, 0, W, H);
+      for (const o of objs) {
+        if (!o.hitAt) { o.x += o.vx * dt; o.rot += 0.002 * dt; }
+        o.y = o.y0 + Math.sin((now - o.born) / (o.kind === 'gold' ? 160 : 420) + o.ph) * o.amp;
+        drawObj(cx, o, now);
+      }
+      marks = marks.filter((p) => now - p.at < 420);
+      for (const p of marks) { cx.globalAlpha = 1 - (now - p.at) / 420; cx.fillStyle = '#8a96ad'; cx.beginPath(); cx.arc(p.x, p.y, 4, 0, Math.PI * 2); cx.fill(); cx.globalAlpha = 1; }
+      pops = pops.filter((p) => now - p.at < 750); drawPops(cx, pops, now);
+      drawPadCursor(cx, W, H);
+      if (left <= 0) {
+        running = false; cv.removeEventListener('pointerdown', onDown); window.removeEventListener('resize', C.fit); handler = null; window.__ponTargets = null;
+        setTimeout(async () => {
+          await roundSummary(t('sumTitle') + ' · ' + t('r4'), String(res.fin.hits), [t('sumFin', res.fin.hits, res.fin.traps), t('sumPts', fmt(res.fin.pts))]);
+          done();
+        }, 500); return;
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  });
+}
+
 /* ---------- results ---------- */
 function tierOf(total) {
   const f = total / PRO_PTS.total;
@@ -649,12 +783,16 @@ function tierOf(total) {
   return { name: t('tierRookie') };
 }
 function tierHTML(total) { const tr = tierOf(total); return { html: (tr.pro ? ICON.trophy : ICON.shield) + `<span>${tr.name}</span>`, pro: !!tr.pro }; }
+const meterPct = (pts, proPts) => clamp((pts / (proPts * 1.4)) * 100, 0, 100);
+const STAT_ROWS = (r) => [
+  [t('sReflex'), t('vReflex', r.reflex.avg), t('vReflex', PRO.reflexAvg), r.reflex.pts, PRO_PTS.reflex],
+  [t('sAim'), t('vAim', r.aim.hits), t('vAim', PRO.aimHits), r.aim.pts, PRO_PTS.aim],
+  [t('sMem'), t('vMem', r.mem.best), t('vMem', PRO.memBest), r.mem.pts, PRO_PTS.mem],
+  [t('sFin'), t('vFin', r.fin.hits), t('vFin', PRO.finHits), r.fin.pts, PRO_PTS.fin],
+];
 function statsHTML(r) {
-  const card = (name, val, proVal, pts, proPts) =>
-    `<div class="stat ${pts >= proPts ? 'win' : ''}"><small>${name}</small><b>${val}</b><em>${t('proRef')}: <strong>${proVal}</strong></em><div class="meter"><i style="width:${pts / 10}%"></i><u style="left:${proPts / 10}%"></u></div></div>`;
-  return card(t('sReflex'), t('vReflex', r.reflex.avg), t('vReflex', PRO.reflexAvg), r.reflex.pts, PRO_PTS.reflex) +
-    card(t('sAim'), t('vAim', r.aim.hits), t('vAim', PRO.aimHits), r.aim.pts, PRO_PTS.aim) +
-    card(t('sMem'), t('vMem', r.mem.best), t('vMem', PRO.memBest), r.mem.pts, PRO_PTS.mem);
+  return STAT_ROWS(r).map(([name, val, proVal, pts, proPts]) =>
+    `<div class="stat ${pts >= proPts ? 'win' : ''}"><small>${name}</small><b>${val}</b><em>${fmt(pts)} pts · ${t('proRef')}: <strong>${proVal}</strong></em><div class="meter"><i style="width:${meterPct(pts, proPts)}%"></i><u style="left:${meterPct(proPts, proPts)}%"></u></div></div>`).join('');
 }
 function setTier(el, total) { const x = tierHTML(total); el.innerHTML = x.html; el.classList.toggle('pro', x.pro); }
 
@@ -667,6 +805,7 @@ function results() {
   const b = board(), pos = b.filter((e) => e.s > res.total).length + 1;
   $('#res-pos').textContent = b.length ? t('pos', pos, b.length + 1) : t('posFirst');
   $('#res-stats').innerHTML = statsHTML(res);
+  $('#res-of').textContent = t('proOf', fmt(PRO_PTS.total));
   savedName = '';
   $('#entry').style.display = ''; $('#share').style.display = 'none';
   beep(res.total >= PRO_PTS.total ? 1047 : 523, 0.25, 'triangle', 0.12);
@@ -699,7 +838,7 @@ function initialsEntry() {
   const commit = () => {
     if (savedName) return;
     savedName = letters.map((l) => ABC[l]).join('');
-    const b = board(); b.push({ n: savedName, s: res.total, r: res.reflex.avg, h: res.aim.hits, m: res.mem.best, t: Date.now() });
+    const b = board(); b.push({ n: savedName, s: res.total, r: res.reflex.avg, h: res.aim.hits, m: res.mem.best, f: res.fin.hits, t: Date.now() });
     b.sort((x, y) => y.s - x.s); save(dayKey(), b.slice(0, 500));
     beep(784, 0.1); setTimeout(() => beep(1047, 0.15), 110);
     $('#entry').style.display = 'none'; $('#share').style.display = '';
@@ -719,7 +858,7 @@ function initialsEntry() {
 }
 
 /* ---------- QR score card ---------- */
-function cardPayload(r, name) { return [name, r.total, r.reflex.avg, r.reflex.pts, r.aim.hits, r.aim.pts, r.mem.best, r.mem.pts, cfg.event, new Date().toISOString().slice(0, 10), cfg.lang]; }
+function cardPayload(r, name) { return [name, r.total, r.reflex.avg, r.reflex.pts, r.aim.hits, r.aim.pts, r.mem.best, r.mem.pts, cfg.event, new Date().toISOString().slice(0, 10), cfg.lang, r.fin.hits, r.fin.pts]; }
 function cardURL(p) { return (cfg.url || location.href).split('#')[0] + '#c=' + encodeURIComponent(p.join('|')); }
 function renderQR() {
   try {
@@ -728,12 +867,12 @@ function renderQR() {
   } catch { $('#qr').textContent = ''; }
 }
 function openCard(a) {
-  const [n, s, ra, rp, ah, ap, mb, mp, e, d, l] = a;
+  const [n, s, ra, rp, ah, ap, mb, mp, e, d, l, fh, fp] = a;
   if (l && T[l]) cfg.lang = l;
   applyI18n();
-  const r = { total: +s, reflex: { avg: +ra, pts: +rp }, aim: { hits: +ah, pts: +ap }, mem: { best: +mb, pts: +mp } };
+  const r = { total: +s, reflex: { avg: +ra, pts: +rp }, aim: { hits: +ah, pts: +ap }, mem: { best: +mb, pts: +mp }, fin: { hits: +(fh || 0), pts: +(fp || 0) } };
   $('#card-name').textContent = n;
-  $('#card-total').textContent = fmt(r.total);
+  $('#card-total').textContent = fmt(r.total); $('#card-of').textContent = t('proOf', fmt(PRO_PTS.total));
   setTier($('#card-tier'), r.total);
   $('#card-stats').innerHTML = statsHTML(r);
   $('#card-event').textContent = [e, d].filter(Boolean).join(' · ');
@@ -751,14 +890,14 @@ function downloadCard(n, r, e, d) {
   x.fillStyle = '#19c3ff'; x.fillText('OR NOT?', 100, 450);
   x.fillStyle = '#ffc94d'; x.font = '700 72px Chakra, sans-serif'; x.fillText(n, 100, 590);
   x.fillStyle = '#eef4ff'; x.font = '700 210px Chakra, sans-serif'; x.fillText(fmt(r.total), 100, 800);
-  x.fillStyle = '#8593aa'; x.font = '600 44px Chakra, sans-serif'; x.fillText('/ 3.000 · ' + tierOf(r.total).name.toUpperCase(), 100, 870);
-  [[t('sReflex'), t('vReflex', r.reflex.avg), r.reflex.pts, PRO_PTS.reflex], [t('sAim'), t('vAim', r.aim.hits), r.aim.pts, PRO_PTS.aim], [t('sMem'), t('vMem', r.mem.best), r.mem.pts, PRO_PTS.mem]].forEach(([nm, v, p, pro], i) => {
-    const y = 980 + i * 92;
+  x.fillStyle = '#8593aa'; x.font = '600 44px Chakra, sans-serif'; x.fillText(t('proOf', fmt(PRO_PTS.total)).toUpperCase() + ' · ' + tierOf(r.total).name.toUpperCase(), 100, 870);
+  STAT_ROWS(r).forEach(([nm, v, , p, pro], i) => {
+    const y = 960 + i * 78;
     x.fillStyle = '#eef4ff'; x.font = '700 36px Chakra, sans-serif'; x.fillText(nm.toUpperCase(), 100, y);
     x.fillStyle = '#8593aa'; x.font = '600 32px Inter, sans-serif'; x.fillText(v, 100, y + 40);
     x.fillStyle = 'rgba(180,210,255,.18)'; x.fillRect(480, y - 8, 500, 10);
-    x.fillStyle = '#19c3ff'; x.fillRect(480, y - 8, 500 * p / 1000, 10);
-    x.fillStyle = '#ffc94d'; x.fillRect(480 + 500 * pro / 1000 - 2, y - 18, 4, 30);
+    x.fillStyle = '#19c3ff'; x.fillRect(480, y - 8, 5 * meterPct(p, pro), 10);
+    x.fillStyle = '#ffc94d'; x.fillRect(480 + 5 * meterPct(pro, pro) - 2, y - 18, 4, 30);
   });
   x.fillStyle = '#8593aa'; x.font = '600 30px Chakra, sans-serif'; x.fillText([e, d].filter(Boolean).join(' · ').toUpperCase(), 100, 1290);
   const a = document.createElement('a'); a.download = `pro-or-not-${n}-${r.total}.png`; a.href = c.toDataURL('image/png'); a.click();
@@ -770,7 +909,7 @@ function duelResults() {
   const [a, b] = players;
   $('#duel-winner').textContent = a.total === b.total ? t('tie') : t('wins', t('player', a.total > b.total ? 1 : 2));
   $('#duel-cols').innerHTML = players.map((r, i) =>
-    `<div class="${r.total > players[1 - i].total ? 'w' : ''}"><h3>${t('player', i + 1).toUpperCase()}</h3><div class="score-line"><b>${fmt(r.total)}</b><span>/ 3.000</span></div><div class="stats">${statsHTML(r)}</div></div>`).join('');
+    `<div class="${r.total > players[1 - i].total ? 'w' : ''}"><h3>${t('player', i + 1).toUpperCase()}</h3><div class="score-line"><b>${fmt(r.total)}</b><span>${t('proOf', fmt(PRO_PTS.total))}</span></div><div class="stats">${statsHTML(r)}</div></div>`).join('');
   beep(880, 0.2, 'triangle', 0.12);
   A().screen({ kicker: t('duelres'), big: fmt(Math.max(a.total, b.total)), sub: $('#duel-winner').textContent, accent: '#ffc94d' });
   setTimeout(() => A().celebrate(true), 600);
@@ -804,7 +943,7 @@ function openOp() {
 $('#op-reset').onclick = () => { if (confirm('¿Borrar el ranking de hoy? / Delete today\'s ranking?')) { save(dayKey(), []); $('#op-stats').textContent = 'OK.'; } };
 $('#op-full').onclick = () => { const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d); };
 $('#op-export').onclick = () => {
-  const rows = [['initials', 'score', 'reflex_avg_ms', 'aim_hits', 'memory_best', 'time']].concat(board().map((e) => [e.n, e.s, e.r, e.h, e.m, new Date(e.t).toISOString()]));
+  const rows = [['initials', 'score', 'reflex_avg_ms', 'aim_hits', 'memory_best', 'final_hits', 'time']].concat(board().map((e) => [e.n, e.s, e.r, e.h, e.m, e.f ?? '', new Date(e.t).toISOString()]));
   const a = document.createElement('a'); a.download = dayKey().replace('pon_board_', 'pro-or-not-') + '.csv';
   a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(rows.map((r) => r.join(',')).join('\n')); a.click();
 };
@@ -840,6 +979,6 @@ if (m) { try { openCard(decodeURIComponent(m[1]).split('|')); } catch { attract(
 requestAnimationFrame(loop);
 
 // test hook (used by tests/playthrough.py)
-window.__pon = { score, PRO_PTS, act, get current() { return current; }, get res() { return res; },
-  debugResults(total) { lastInput = performance.now() + 600000; mode = 'solo'; res = newResult(); res.reflex = { times: [], avg: 205, pts: 1000 }; res.aim = { hits: 23, shots: 25, acc: .92, pts: 966 }; res.mem = { best: 8, pts: total - 1966 }; res.total = total; results(); } };
+window.__pon = { PRO_PTS, act, get current() { return current; }, get res() { return res; },
+  debugResults(total) { lastInput = performance.now() + 600000; mode = 'solo'; res = newResult(); res.reflex = { times: [], avg: 205, ok: 6, pts: Math.round(total * .3) }; res.aim = { hits: 23, shots: 25, acc: .92, bulls: 9, gold: 3, pts: Math.round(total * .3) }; res.mem = { best: 7, pts: Math.round(total * .2) }; res.fin = { hits: 15, traps: 1, pts: total - Math.round(total * .3) * 2 - Math.round(total * .2) }; res.total = total; results(); } };
 })();

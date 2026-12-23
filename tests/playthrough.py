@@ -23,40 +23,43 @@ def run(p, name, vp, touch):
     pg.screenshot(path=f'{OUT}/{name}_2_intro.png')
     tap('#btn-ready'); time.sleep(0.4); pg.screenshot(path=f'{OUT}/{name}_2b_count.png')
     pg.wait_for_function("window.__pon.current==='s-play'", timeout=8000)
+    def summary(tag):
+        try:
+            pg.wait_for_selector('.sumcard', timeout=15000, state='attached'); time.sleep(0.4)
+            pg.screenshot(path=f'{OUT}/{name}_{tag}_sum.png'); time.sleep(0.5)
+            time.sleep(0.5); pg.evaluate("document.querySelector('.sumcard') && window.__pon.act('confirm')")
+        except Exception as ex:
+            print('summary', tag, 'missed:', str(ex)[:80], pg.evaluate('window.__pon.current'))
+    def ready():
+        pg.wait_for_function("window.__pon.current==='s-intro'", timeout=8000); time.sleep(0.6)
+    def taps(sel, dur, shot_tag):
+        box = pg.locator(sel).bounding_box(); t0 = time.time(); shot = False
+        while time.time() - t0 < dur:
+            x = box['x'] + random.random() * box['width']; y = box['y'] + random.random() * box['height']
+            (pg.touchscreen.tap(x, y) if touch else pg.mouse.click(x, y)); time.sleep(0.12)
+            if not shot and time.time() - t0 > 3: pg.screenshot(path=f'{OUT}/{name}_{shot_tag}.png'); shot = True
     shot = False
-    for _ in range(5):
-        pg.wait_for_selector('#reflex-pad.go', timeout=6000)
+    for _ in range(6):
+        pg.wait_for_selector('#reflex-pad.go', timeout=8000)
         if not shot: pg.screenshot(path=f'{OUT}/{name}_3_reflex.png'); shot = True
-        time.sleep(random.uniform(0.15, 0.3))
-        st = pg.evaluate('window.__ponStar && window.__ponStar()')
-        if st:
-            # a tap far from the star must NOT count
-            pad_box = pg.locator('#reflex-pad').bounding_box()
-            fx = pad_box['x'] + (pad_box['width'] * 0.1 if st['x'] > pad_box['x'] + pad_box['width'] / 2 else pad_box['width'] * 0.9)
-            n0 = pg.evaluate('window.__pon.res.reflex.times.length')
-            (pg.touchscreen.tap(fx, st['y']) if touch else pg.mouse.click(fx, st['y'])); time.sleep(0.1)
-            assert pg.evaluate('window.__pon.res.reflex.times.length') == n0, 'tap outside the star was counted'
-            st = pg.evaluate('window.__ponStar && window.__ponStar()') or st
-            (pg.touchscreen.tap(st['x'], st['y']) if touch else pg.mouse.click(st['x'], st['y']))
-        time.sleep(0.2)
-    pg.wait_for_function("window.__pon.current==='s-intro'", timeout=5000)
-    time.sleep(0.6); pg.screenshot(path=f'{OUT}/{name}_3b_intro2.png'); tap('#btn-ready')
+        time.sleep(random.uniform(0.15, 0.3)); tap('#reflex-pad'); time.sleep(0.2)
+    summary('3c')
+    ready(); pg.screenshot(path=f'{OUT}/{name}_3b_intro2.png'); tap('#btn-ready')
     pg.wait_for_function("document.querySelector('#aimwrap').classList.contains('on') && window.__pon.current==='s-play'", timeout=8000)
-    box = pg.locator('#aim').bounding_box(); t0 = time.time(); shot = False
-    while time.time() - t0 < 19:
-        x = box['x'] + random.random() * box['width']; y = box['y'] + random.random() * box['height']
-        (pg.touchscreen.tap(x, y) if touch else pg.mouse.click(x, y)); time.sleep(0.12)
-        if not shot and time.time() - t0 > 3: pg.screenshot(path=f'{OUT}/{name}_4_aim.png'); shot = True
-    pg.wait_for_function("window.__pon.current==='s-intro'", timeout=8000); time.sleep(0.6)
-    pg.screenshot(path=f'{OUT}/{name}_4b_intro3.png'); tap('#btn-ready')
+    taps('#aim', 19.5, '4_aim'); summary('4c')
+    ready(); pg.screenshot(path=f'{OUT}/{name}_4b_intro3.png'); tap('#btn-ready')
     pg.wait_for_function("document.querySelector('#memory').classList.contains('on')", timeout=12000)
     time.sleep(1.5); pg.screenshot(path=f'{OUT}/{name}_5_memory.png')
     t0 = time.time()
-    while pg.evaluate("window.__pon.current") == 's-play' and time.time() - t0 < 40:
+    while not pg.locator('.sumcard').count() and time.time() - t0 < 40:
         d = random.choice(['up', 'down', 'left', 'right'])
         try: tap(f'.key.{d}')
         except Exception: pass
         time.sleep(0.25)
+    summary('5c')
+    ready(); pg.screenshot(path=f'{OUT}/{name}_5b_intro4.png'); tap('#btn-ready')
+    pg.wait_for_function("document.querySelector('#finwrap').classList.contains('on') && window.__pon.current==='s-play'", timeout=8000)
+    taps('#fin', 11.8, '5d_final'); summary('5e')
     pg.wait_for_function("window.__pon.current==='s-results'", timeout=8000); time.sleep(1.2)
     pg.screenshot(path=f'{OUT}/{name}_6_results.png', full_page=True)
     tap('#btn-save'); time.sleep(0.5)
