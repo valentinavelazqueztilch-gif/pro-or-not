@@ -145,8 +145,12 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .r-big{font:700 clamp(46px,8vw,128px)/1 var(--display);text-transform:uppercase;letter-spacing:.02em}
 .r-sub{font:600 clamp(15px,1.6vw,22px) var(--body);color:var(--muted);text-align:center;padding:0 12px}
 .reflex-pad.wait .r-big{color:#5d6b82}
-.reflex-pad.go{background:var(--cyan);border-color:var(--cyan)}
-.reflex-pad.go .r-big,.reflex-pad.go .r-sub{color:#021019}
+.reflex-pad{position:relative;overflow:hidden;justify-content:flex-start;padding-top:clamp(14px,4vh,40px)}
+.reflex-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.reflex-pad .r-big,.reflex-pad .r-sub{position:relative;z-index:1;pointer-events:none}
+.reflex-pad .r-big{font-size:clamp(38px,6vw,96px)}
+.reflex-pad.go{border-color:var(--cyan);box-shadow:inset 0 0 0 2px var(--cyan),inset 0 0 60px rgba(25,195,255,.25)}
+.reflex-pad.go .r-big{color:var(--cyan)}
 .reflex-pad.early{background:#2a0c16;border-color:rgba(255,77,109,.5)}
 .reflex-pad.early .r-big{color:var(--bad)}
 .reflex-pad.done .r-big{color:var(--cyan)}
@@ -159,7 +163,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 /* aim */
 .stage>.aimwrap.on{display:block}
 canvas.aim{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
-.aim-count{position:absolute;right:18px;bottom:14px;font:700 14px var(--display);letter-spacing:.16em;color:var(--muted);pointer-events:none;text-transform:uppercase}
+.aim-count{position:absolute;right:18px;top:14px;font:700 14px var(--display);letter-spacing:.16em;color:var(--muted);pointer-events:none;text-transform:uppercase}
 
 /* memory */
 .memory{flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.4vh,26px);padding:16px}
@@ -295,7 +299,6 @@ body[data-screen="s-op"] .shade{background:#05061a}
 .r-sub{color:#aab6cc}
 .attract .rank{align-self:end}
 .reflex-pad{background:rgba(9,14,40,.85)}
-.reflex-pad.go{background:#19c3ff}
 .key{background:rgba(14,20,52,.9)}
 .mem-seq i{background:rgba(9,14,40,.85)}
 .hud-bar{background:rgba(255,255,255,.1)}
