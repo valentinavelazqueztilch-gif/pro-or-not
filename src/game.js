@@ -161,7 +161,18 @@ applyPro(+cfg.pro || 0);
 /* ---------- storage ---------- */
 function load(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }
 function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
-const dayKey = () => 'pon_board_' + new Date().toISOString().slice(0, 10);
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const dayKey = () => 'pon_board_' + today();
+/* ---------- event report: what the booth did today (stays on the device) ---------- */
+const statsKey = () => 'pon_stats_' + today();
+const stats = () => Object.assign({ starts: 0, finishes: 0, duels: 0, signed: 0, saved: 0, clips: 0, showcase: 0, durs: [], hours: {} }, load(statsKey(), {}));
+function track(k, extra) {
+  const st = stats();
+  if (k === 'start') { st.starts++; const h = new Date().getHours(); st.hours[h] = (st.hours[h] || 0) + 1; }
+  else if (k === 'finish') { st.finishes++; if (extra) st.durs = st.durs.concat([Math.round(extra / 1000)]).slice(-500); }
+  else st[k] = (st[k] || 0) + 1;
+  save(statsKey(), st);
+}
 const board = () => load(dayKey(), []);
 
 /* ---------- dom ---------- */
@@ -253,8 +264,9 @@ function attract() {
     if (k === 'confirm' && performance.now() > swallow) startSolo();
   };
 }
-function startSolo() { mode = 'solo'; players = [newResult()]; playerIdx = 0; res = players[0]; runRounds(); }
-function startDuel() { mode = 'duel'; players = [newResult(), newResult()]; playerIdx = 0; res = players[0]; runRounds(); }
+let runStart = 0;
+function startSolo() { mode = 'solo'; players = [newResult()]; playerIdx = 0; res = players[0]; runStart = performance.now(); track('start'); runRounds(); }
+function startDuel() { mode = 'duel'; players = [newResult(), newResult()]; playerIdx = 0; res = players[0]; runStart = performance.now(); track('start'); track('start'); track('duels'); runRounds(); }
 
 async function runRounds() {
   handler = null;
@@ -263,6 +275,7 @@ async function runRounds() {
   await intro(3); await roundMemory();
   await intro(4); await roundFinal();
   res.total = sumPts();
+  track('finish', performance.now() - runStart); runStart = performance.now();
   if (mode === 'duel' && playerIdx === 0) { playerIdx = 1; res = players[1]; await handOver(); return runRounds(); }
   if (mode === 'duel') return duelResults();
   results();
@@ -962,7 +975,7 @@ function initialsEntry() {
     if ((!b.length || res.total > b[0].s) && res.win) save(hlKey(), { n: savedName, s: res.total, w: res.win });
     b.push({ n: savedName, s: res.total, r: res.reflex.avg, h: res.aim.hits, m: res.mem.best, f: res.fin.hits, t: Date.now() });
     b.sort((x, y) => y.s - x.s); save(dayKey(), b.slice(0, 500));
-    FX.sfx('save');
+    FX.sfx('save'); track('saved');
     $('#entry').style.display = 'none'; $('#share').style.display = '';
     renderQR();
     if (res.total >= PRO_PTS.total) showSigned();
@@ -981,7 +994,7 @@ function initialsEntry() {
 }
 
 /* ---------- QR score card ---------- */
-function cardPayload(r, name) { return [name, r.total, r.reflex.avg, r.reflex.pts, r.aim.hits, r.aim.pts, r.mem.best, r.mem.pts, cfg.event, new Date().toISOString().slice(0, 10), cfg.lang, r.fin.hits, r.fin.pts, PRO_PTS.total, encodeWin(r.win), cfg.proName || '']; }
+function cardPayload(r, name) { return [name, r.total, r.reflex.avg, r.reflex.pts, r.aim.hits, r.aim.pts, r.mem.best, r.mem.pts, cfg.event, today(), cfg.lang, r.fin.hits, r.fin.pts, PRO_PTS.total, encodeWin(r.win), cfg.proName || '']; }
 function cardURL(p) { return (cfg.url || location.href).split('#')[0] + '#c=' + encodeURIComponent(p.join('|')); }
 function renderQR() {
   try {
@@ -1063,6 +1076,7 @@ function openOp() {
   $('#op-event').value = cfg.event; $('#op-lang').value = cfg.lang; $('#op-sound').value = cfg.sound; $('#op-url').value = cfg.url; $('#op-pro').value = cfg.pro || ''; $('#op-proname').value = cfg.proName || ''; $('#op-music').value = cfg.music || '1'; $('#op-voice').value = cfg.voice || '1';
   const b = board();
   $('#op-stats').textContent = `Hoy: ${b.length} puntajes · mejor ${b[0] ? b[0].s : '—'} · pro ${PRO_PTS.total}`;
+  $('#op-report').innerHTML = reportHTML();
   show('s-op');
   $('#op-close').onclick = () => {
     cfg.event = $('#op-event').value.trim(); cfg.lang = $('#op-lang').value; cfg.sound = $('#op-sound').value; cfg.url = $('#op-url').value.trim();
@@ -1073,13 +1087,53 @@ function openOp() {
     if (opReturn === 's-attract' || !prevHandler) attract(); else { show(opReturn); handler = prevHandler; }
   };
 }
-$('#op-reset').onclick = () => { if (confirm('¿Borrar el ranking de hoy? / Delete today\'s ranking?')) { save(dayKey(), []); $('#op-stats').textContent = 'OK.'; } };
+$('#op-reset').onclick = () => { if (confirm('¿Borrar el ranking de hoy? / Delete today\'s ranking?')) { save(dayKey(), []); save(statsKey(), {}); try { localStorage.removeItem(hlKey()); } catch {} $('#op-stats').textContent = 'OK.'; $('#op-report').innerHTML = reportHTML(); } };
 $('#op-full').onclick = () => { const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d); };
 $('#op-export').onclick = () => {
   const rows = [['initials', 'score', 'reflex_avg_ms', 'aim_hits', 'memory_best', 'final_hits', 'time']].concat(board().map((e) => [e.n, e.s, e.r, e.h, e.m, e.f ?? '', new Date(e.t).toISOString()]));
   const a = document.createElement('a'); a.download = dayKey().replace('pon_board_', 'pro-or-not-') + '.csv';
   a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(rows.map((r) => r.join(',')).join('\n')); a.click();
 };
+
+function reportData() {
+  const st = stats(), b = board(), n = b.length;
+  const beat = b.filter((e) => e.s >= PRO_PTS.total).length;
+  const avg = n ? Math.round(b.reduce((a, e) => a + e.s, 0) / n) : 0;
+  const durs = st.durs.filter((d) => d > 20 && d < 600), dur = durs.length ? Math.round(durs.reduce((a, d) => a + d, 0) / durs.length) : 0;
+  const hours = Object.keys(st.hours).map(Number).sort((a, c) => a - c);
+  const peak = hours.reduce((m, h) => (st.hours[h] > (st.hours[m] || 0) ? h : m), hours[0]);
+  return { st, n, beat, avg, best: b[0], dur, perHour: dur ? Math.floor(3600 / (dur + 20)) : 0, hours, peak,
+    done: st.starts ? Math.round((st.finishes / st.starts) * 100) : 0, beatPct: n ? Math.round((beat / n) * 100) : 0 };
+}
+const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+function reportHTML() {
+  const r = reportData(), max = Math.max(1, ...r.hours.map((h) => r.st.hours[h]));
+  const row = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
+  return `<h3>Informe del evento · Event report <em>${today()}</em></h3><div class="rep-grid">`
+    + row('Partidas / Runs started', fmt(r.st.starts))
+    + row('Terminadas / Finished', `${fmt(r.st.finishes)} (${r.done}%)`)
+    + row('En el ranking / Saved to ranking', fmt(r.n))
+    + row('Le ganaron al pro / Beat the pro', `${fmt(r.beat)} (${r.beatPct}%)`)
+    + row('Puntaje promedio / Average score', fmt(r.avg))
+    + row('Récord / Best', r.best ? `${r.best.n} · ${fmt(r.best.s)}` : '—')
+    + row('Duración media / Avg run', r.dur ? mmss(r.dur) : '—')
+    + row('Capacidad / Players per hour', r.perHour ? '~' + r.perHour : '—')
+    + row('Duelos / Duels', fmt(r.st.duels || 0))
+    + row('Videos creados aquí / Clips made here', fmt(r.st.clips || 0))
+    + row('Pantalla de espera / Showcase loops', fmt(r.st.showcase || 0))
+    + row('Hora pico / Peak hour', r.hours.length ? `${r.peak}:00` : '—')
+    + `</div>` + (r.hours.length ? `<div class="rep-hours">${r.hours.map((h) => `<i style="--v:${r.st.hours[h] / max}"><u>${r.st.hours[h]}</u><small>${h}h</small></i>`).join('')}</div>` : '');
+}
+function reportCSV() {
+  const r = reportData();
+  const rows = [['metric', 'value'], ['date', today()], ['event', cfg.event], ['runs_started', r.st.starts], ['runs_finished', r.st.finishes], ['saved_to_ranking', r.n],
+    ['beat_the_pro', r.beat], ['beat_the_pro_pct', r.beatPct], ['pro_score', PRO_PTS.total], ['average_score', r.avg], ['best_score', r.best ? r.best.s : ''],
+    ['avg_run_seconds', r.dur], ['players_per_hour_capacity', r.perHour], ['duels', r.st.duels || 0], ['clips_made_on_booth', r.st.clips || 0], ['showcase_loops', r.st.showcase || 0]]
+    .concat(r.hours.map((h) => ['runs_at_' + String(h).padStart(2, '0') + 'h', r.st.hours[h]]));
+  const a = document.createElement('a'); a.download = 'pro-or-not-report-' + today() + '.csv';
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(rows.map((x) => x.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')); a.click();
+}
+$('#op-report-dl').onclick = reportCSV;
 let holdT = 0;
 $('#corner').addEventListener('pointerdown', () => { holdT = setTimeout(openOp, 3000); });
 ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => $('#corner').addEventListener(ev, () => clearTimeout(holdT)));
@@ -1108,7 +1162,7 @@ addEventListener('resize', fitScreen); fitScreen();
 
 
 /* ---------- highlights: the best few seconds of a run, replayable anywhere ---------- */
-const hlKey = () => 'pon_hl_' + new Date().toISOString().slice(0, 10);
+const hlKey = () => 'pon_hl_' + today();
 // pick the 6-second stretch with the most points (final round first, aim round if the final was quiet)
 function pickWindow(hl, len = 5000) {
   if (!hl || !hl.ev || hl.ev.length < 2) return null;
@@ -1205,6 +1259,7 @@ function drawReplay(cx, win, tt, st, b, dt, onShot) {
 /* ---------- booth showcase: big ranking, record replay and the pro challenge while nobody plays ---------- */
 const sc = { on: false, slides: [], i: 0, timer: 0, raf: 0, lastEnd: 0 };
 function startShowcase() {
+  track('showcase');
   const all = board(), hl = load(hlKey(), null);
   sc.slides = [all.length ? 'rank' : null, hl && hl.w && hl.w.ev && hl.w.ev.length ? 'replay' : null, 'dare'].filter(Boolean);
   sc.on = true; sc.i = -1; $('#showcase').classList.add('on'); $('#s-attract').classList.add('sc-on'); nextSlide();
@@ -1279,6 +1334,7 @@ function jerseySVG(name, num) {
 }
 const jerseyNum = (total) => 1 + (total % 99);
 function showSigned() {
+  track('signed');
   const name = savedName, num = jerseyNum(res.total), role = t('role')[roleOf(res)], d = res.total - PRO_PTS.total;
   $('#jersey').innerHTML = jerseySVG(name, num);
   $('#signed-name').textContent = name;
@@ -1379,7 +1435,7 @@ async function makeClip(o, onProg) {
         cue('tier', T2 + 900, tt, () => FX.sfx('sum'));
       }
       x.fillStyle = '#8593aa'; x.font = '600 30px Chakra, sans-serif'; x.textAlign = 'center';
-      x.fillText([o.event || cfg.event, o.date || new Date().toISOString().slice(0, 10)].filter(Boolean).join(' · ').toUpperCase(), W / 2, 1240);
+      x.fillText([o.event || cfg.event, o.date || today()].filter(Boolean).join(' · ').toUpperCase(), W / 2, 1240);
     }
   };
   draw(0, 0); rec.start(200);
@@ -1417,7 +1473,7 @@ function clipBtn(btn, get) {
     if (blob) { saveClip(blob, o.name); return; }
     busy = true; btn.disabled = true; lastInput = performance.now() + 15000;
     try {
-      blob = await makeClip(o, (k) => { lab.textContent = t('clipMaking', Math.round(k * 100)); });
+      blob = await makeClip(o, (k) => { lab.textContent = t('clipMaking', Math.round(k * 100)); }); track('clips');
       lab.textContent = t('clipReady'); btn.classList.add('ready');
     } catch { lab.textContent = t('clipFail'); }
     busy = false; btn.disabled = false; lastInput = performance.now();
@@ -1431,6 +1487,6 @@ if (m) { try { openCard(decodeURIComponent(m[1]).split('|')); } catch { attract(
 requestAnimationFrame(loop);
 
 // test hook (used by tests/playthrough.py)
-window.__pon = { PRO_PTS, act, get current() { return current; }, get res() { return res; }, showcase() { startShowcase(); }, get sc() { return sc.on ? sc.slides[sc.i] : null; }, makeClip, bestWindow, encodeWin, decodeWin,
+window.__pon = { PRO_PTS, act, reportData, get current() { return current; }, get res() { return res; }, showcase() { startShowcase(); }, get sc() { return sc.on ? sc.slides[sc.i] : null; }, makeClip, bestWindow, encodeWin, decodeWin,
   debugResults(total) { lastInput = performance.now() + 600000; mode = 'solo'; res = newResult(); res.reflex = { times: [], avg: 205, ok: 6, pts: Math.round(total * .3) }; res.aim = { hits: 23, shots: 25, acc: .92, bulls: 9, gold: 3, pts: Math.round(total * .3) }; res.mem = { best: 7, pts: Math.round(total * .2) }; res.fin = { hits: 15, traps: 1, pts: total - Math.round(total * .3) * 2 - Math.round(total * .2) }; res.total = total; results(); } };
 })();

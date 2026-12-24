@@ -449,3 +449,17 @@ body[data-screen="s-signed"] .photo{transform:scale(1.1);filter:blur(4px)}
 .dare .dare-p{margin-left:auto}
 .card .score-line{flex-wrap:wrap;row-gap:4px}
 .rank footer{margin-top:12px}
+
+/* event report (operator panel) */
+.op-report{padding:16px;border:1px solid var(--line2);background:rgba(14,16,48,.7)}
+.op-report h3{margin:0 0 12px;font:700 15px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan2)}
+.op-report h3 em{font-style:normal;color:var(--muted);margin-left:8px}
+.rep-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rep-grid div{display:flex;flex-direction:column;gap:3px;padding:10px;background:rgba(6,8,28,.7);border:1px solid var(--line)}
+.rep-grid span{font-size:12px;color:var(--muted)}
+.rep-grid b{font:700 20px var(--display);font-variant-numeric:tabular-nums}
+.rep-hours{display:flex;align-items:flex-end;gap:6px;height:110px;margin-top:14px;padding-top:18px}
+.rep-hours i{position:relative;flex:1;height:calc(var(--v) * 80px + 4px);background:linear-gradient(180deg,#19c3ff,#7a5cff);font-style:normal}
+.rep-hours u{position:absolute;top:-17px;left:0;right:0;text-align:center;text-decoration:none;font:700 11px var(--display)}
+.rep-hours small{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted)}
+.op{padding-bottom:40px}
