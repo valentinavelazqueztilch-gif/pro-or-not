@@ -337,3 +337,20 @@ body[data-screen="s-op"] .shade{background:#05061a}
 @keyframes toastIn{0%{opacity:0;transform:translate(-50%,12px)}14%{opacity:1;transform:translate(-50%,0)}80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
 @media (prefers-reduced-motion:reduce){.stage>.toast{animation:none;transform:translateX(-50%)}.hud-combo.pop b{animation:none}}
 @media (max-width:700px){.stats{grid-template-columns:1fr}.hud-combo span{display:none}}
+
+/* ---------- scouting report: role + radar ---------- */
+.role{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:10px;align-items:center;padding:14px 16px}
+.role-head small{display:block;font:700 12px var(--display);letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+.role-head b{display:block;margin-top:4px;font:700 clamp(22px,2vw,30px)/1.05 var(--display);color:#ff4fd8;text-transform:uppercase;letter-spacing:.04em}
+.role-head p{margin:6px 0 0;font-size:14px;line-height:1.35;color:#d6def0}
+.role-key{display:flex;gap:14px;margin-top:8px;font:600 12px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.role-key span::before{content:'';display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle}
+.role-key .ky::before{background:#19c3ff}.role-key .kp::before{background:var(--gold)}
+.radar{width:100%;height:auto;overflow:visible}
+.radar .rg{fill:none;stroke:rgba(180,210,255,.18);stroke-width:1}
+.radar .rp{fill:none;stroke:var(--gold);stroke-width:1.6;stroke-dasharray:4 3}
+.radar .ry{fill:rgba(25,195,255,.28);stroke:#19c3ff;stroke-width:2}
+.radar text{fill:#b9c6dc;font:700 11px var(--display);letter-spacing:.1em}
+.res-note{margin:12px 0 0;color:var(--muted);font-size:13px}
+.card .role{padding:12px 0 0;grid-template-columns:minmax(0,1fr) 170px}
+@media (max-width:420px){.role{grid-template-columns:1fr}.radar{max-width:230px;margin:0 auto}}

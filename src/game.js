@@ -30,13 +30,13 @@ const ICON = {
 /* ---------- i18n ---------- */
 const T = {
   es: {
-    chip: 'Prueba de ingreso esports · 90 segundos',
+    chip: 'Cloud9 Tryouts · Prueba de ingreso · 90 s',
     headline: '¿Tenés reflejos<br>de <em>pro</em>?',
     sub: 'Hacé la prueba para entrar al equipo: 3 pruebas y una ronda final. Si superás el puntaje de un pro, quedás fichado.',
     step1: 'Reflejos', step1d: 'Tocá solo la estrella azul',
     step2: 'Puntería', step2d: 'Tiro al blanco',
     step3: 'Memoria', step3d: 'Repetí la jugada', step4: 'Final', step4d: 'Todo junto, 12 segundos',
-    play: 'Jugar', duel: 'Duelo de a 2', today: 'Ranking de hoy', proline: 'Puntaje de un pro',
+    play: 'Jugar', duel: 'Duelo de a 2', today: 'Ranking de hoy', proline: 'Puntaje de un pro (estimado)',
     record: 'Récord del día', norecord: 'Todavía nadie jugó hoy. ¡El primer puntaje es el récord!',
     players: (n) => `${n} ${n === 1 ? 'jugador' : 'jugadores'}`,
     ready: '¡Estoy listo!', points: 'Puntos', yourscore: 'Tu puntaje',
@@ -49,13 +49,13 @@ const T = {
     r2: 'Puntería', r2how: 'Tiro al blanco: los <em>blancos</em> suben y pasan por los rieles. Tocalos antes de que se escondan. El centro vale más.',
     r2rules: ['Dura 20 segundos y se acelera', 'Centro = puntos extra · blancos dorados = mucho más', 'Varios aciertos seguidos multiplican tus puntos'],
     r3: 'Memoria de jugadas', r3how: 'Se van a iluminar unas <em>flechas</em>. Mirá el orden y después repetilo tocando las flechas.',
-    r3rules: ['Dura 25 segundos', 'Cada jugada es más larga y más rápida', 'También podés usar las flechas del teclado'],
+    r3rules: ['Tenés 18 segundos para responder (el reloj se frena mientras mirás)', 'Cada jugada es más larga', 'También podés usar las flechas del teclado'],
     r4: 'Ronda final', r4how: 'Todo junto: tocá las <em>estrellas azules</em>, los <em>blancos</em> y los <em>dorados</em>. Las estrellas rosas son trampa.',
     r4rules: ['Dura 12 segundos', 'La estrella rosa te resta 60 puntos y corta la racha', 'Con racha, todo vale x2 o x3'],
     d4a: 'Tocá todo', d4b: 'Menos la rosa', tip4: 'Todo menos la rosa',
     d1a: 'No toques', d1b: '¡Tocá!', d2a: 'Sube', d2b: 'Al centro', d3a: 'Mirá', d3b: 'Repetí',
     tip1: 'Solo la estrella azul', tip2: 'Apuntá al centro', tip3: 'Mirá y repetí la jugada',
-    wait: 'Esperá…', waitSub: 'Tocá solo la estrella azul', go: '¡Ahora!', goSub: 'Tocá ya', wrong: '¡Esa no!', wrongSub: 'Esa no era la estrella azul', missed: 'Se escapó', missedSub: 'La estrella pasó sin que la toques', bull: '¡Centro!', streak: 'Racha', multUp: (m) => `¡Racha! Puntos x${m}`, faster: '¡Más rápido!', evenFaster: '¡Todavía más rápido!', goldOn: '¡Blancos dorados! Valen más', lastSecs: '¡Últimos segundos!', trapHit: '¡Trampa! −60', trapsLbl: (n) => `Trampas: ${n}`, sumPts: (p) => `Sumaste <b>${p}</b> puntos`, sumMem: (b) => `Tu jugada más larga: <b>${b}</b> flechas`, sumFin: (h, tr) => `<b>${h}</b> aciertos · <b>${tr}</b> ${tr === 1 ? 'trampa' : 'trampas'}`, niceP: (g) => `¡Correcto! +${g}`, sumTitle: 'Resultado', tapNext: 'Tocá para seguir', sumStars: (ok, n) => `Tocaste <b>${ok} de ${n}</b> estrellas azules`, sumAvg: (ms) => `Tu promedio: <b>${ms} ms</b> · Un pro: 210 ms`, sumHits: (h) => `Le pegaste a <b>${h}</b> ${h === 1 ? 'blanco' : 'blancos'}`, sumBulls: (b, a) => `<b>${b}</b> al centro · Precisión <b>${a}%</b>`, sumBigStars: (ok, n) => `${ok}/${n}`, hitMs: (ms) => `¡Bien! ${ms} ms`,
+    wait: 'Esperá…', waitSub: 'Tocá solo la estrella azul', go: '¡Ahora!', goSub: 'Tocá ya', wrong: '¡Esa no!', wrongSub: 'Esa no era la estrella azul', missed: 'Se escapó', missedSub: 'La estrella pasó sin que la toques', bull: '¡Centro!', streak: 'Racha', multUp: (m) => `¡Racha! Puntos x${m}`, faster: '¡Más rápido!', evenFaster: '¡Todavía más rápido!', goldOn: '¡Blancos dorados! Valen más', lastSecs: '¡Últimos segundos!', trapHit: '¡Trampa! −60', trapsLbl: (n) => `Trampas: ${n}`, sumPts: (p) => `Sumaste <b>${p}</b> puntos`, sumMem: (b) => `Tu jugada más larga: <b>${b}</b> flechas`, sumFin: (h, tr) => `<b>${h}</b> aciertos · <b>${tr}</b> ${tr === 1 ? 'trampa' : 'trampas'}`, niceP: (g) => `¡Correcto! +${g}`, sumTitle: 'Resultado', tapNext: 'Tocá para seguir', sumStars: (ok, n) => `Tocaste <b>${ok} de ${n}</b> estrellas azules`, sumAvg: (ms) => `Tu promedio: <b>${ms} ms</b> · Un pro: ~210 ms`, sumHits: (h) => `Le pegaste a <b>${h}</b> ${h === 1 ? 'blanco' : 'blancos'}`, sumBulls: (b, a) => `<b>${b}</b> al centro · Precisión <b>${a}%</b>`, sumBigStars: (ok, n) => `${ok}/${n}`, hitMs: (ms) => `¡Bien! ${ms} ms`,
     early: 'Muy pronto', earlySub: 'Tocaste antes de tiempo · se cuenta como lento',
     rate: (ms) => ms < 250 ? '¡Rapidísimo!' : ms < 330 ? 'Muy rápido' : ms < 420 ? 'Bien' : 'Un poco lento',
     hitsLbl: (n) => `Aciertos: ${n}`,
@@ -64,21 +64,25 @@ const T = {
     msgPro: (d) => `¡Quedaste en el equipo! Le ganaste al pro por <b>${d}</b> puntos.`,
     msgBelow: (d) => `Te faltaron <b>${d}</b> puntos para quedar en el equipo.`,
     pos: (p, n) => `Puesto ${p} de ${n} hoy`, posFirst: 'Sos el primer puntaje del día',
-    sReflex: 'Reflejos', sAim: 'Puntería', sMem: 'Memoria', sFin: 'Final', vFin: (h) => `${h} ${h === 1 ? 'acierto' : 'aciertos'}`, proOf: (p) => `Pro: ${p}`,
+    sReflex: 'Reflejos', sAim: 'Puntería', sMem: 'Memoria', sFin: 'Final', vFin: (h) => `${h} ${h === 1 ? 'acierto' : 'aciertos'}`, proOf: (p) => `Pro estimado: ${p}`,
     vReflex: (ms) => `${ms} ms`, vAim: (h) => `${h} ${h === 1 ? 'acierto' : 'aciertos'}`, vMem: (b) => `${b} flechas`,
     proRef: 'Pro', player: (n) => `Jugador ${n}`, wins: (n) => `¡Gana el ${n}!`, tie: '¡Empate!',
     handTitle: 'Turno del jugador 2', handHow: (s) => `El jugador 1 hizo <em>${s}</em> puntos. Pasale el lugar al jugador 2.`,
     go2: '¡Empezar!',
+    roleLbl: 'Tu puesto en el equipo', youLbl: 'Vos', proLbl: 'Pro',
+    role: { entry: 'Entrada', sniper: 'Francotirador', igl: 'Estratega', clutch: 'Clutch', flex: 'Todoterreno' },
+    roleWhy: { entry: 'Lo tuyo son los reflejos: reaccionás antes que nadie y abrís la jugada.', sniper: 'Lo tuyo es la puntería: cuando apuntás, pegás.', igl: 'Lo tuyo es la memoria: te acordás de cada jugada. Podrías dar las órdenes.', clutch: 'Rendís mejor bajo presión: tu mejor momento fue la ronda final.', flex: 'Sos parejo en todo: podés jugar en cualquier puesto.' },
+    proNote: 'El puntaje pro es una referencia estimada con partidas simuladas, no el de un jugador real.',
   },
   en: {
-    chip: 'Esports team tryout · 90 seconds',
+    chip: 'Cloud9 Tryouts · Team tryout · 90 s',
     headline: 'Do you have<br><em>pro</em> reflexes?',
     sub: 'Try out for the team: 3 tests and a final round. Beat a pro\'s score and you\'re signed.',
     step1: 'Reflexes', step1d: 'Tap only the blue star',
     step2: 'Aim', step2d: 'Shooting gallery',
     step3: 'Memory', step3d: 'Repeat the call', step4: 'Final', step4d: 'Everything at once, 12 s',
-    play: 'Play', duel: '2-player duel', today: "Today's ranking", proline: 'Pro score',
-    record: 'Record of the day', norecord: 'Nobody has played yet today. The first score is the record!',
+    play: 'Play', duel: '2-player duel', today: "Today's ranking", proline: 'Pro score (estimated)',
+    record: "Today's best", norecord: 'Nobody has played yet today. The first score is the record!',
     players: (n) => `${n} ${n === 1 ? 'player' : 'players'}`,
     ready: "I'm ready!", points: 'Points', yourscore: 'Your score',
     initials: 'Enter your initials', save: 'Save to ranking', scan: 'Take your score with you',
@@ -86,30 +90,34 @@ const T = {
     duelres: 'Duel result', download: 'Save image', tryit: 'Try it yourself',
     stepOf: (n) => (n === 4 ? 'Final round' : `Test ${n} of 3`),
     r1: 'Reflexes', r1how: 'Shapes of every color will fly by. When the <em>blue star</em> shows up, tap as fast as you can.',
-    r1rules: ['6 tries, each one faster', 'Tapping another shape breaks your streak', 'Watch out for the pink star: it is a trap'],
+    r1rules: ['6 tries, each one faster', 'Tapping another shape breaks your streak', "Watch out for the pink star: it's a trap"],
     r2: 'Aim', r2how: 'Shooting gallery: <em>targets</em> pop up and slide along the rails. Hit them before they hide. The bullseye is worth more.',
     r2rules: ['Lasts 20 seconds and speeds up', 'Bullseye = bonus · golden targets = a lot more', 'Hits in a row multiply your points'],
     r3: 'Call memory', r3how: '<em>Arrows</em> will light up. Watch the order, then repeat it by tapping the arrows.',
-    r3rules: ['Lasts 25 seconds', 'Every call gets longer and faster', 'Keyboard arrows work too'],
+    r3rules: ['You get 18 seconds to answer (the clock stops while you watch)', 'Every call gets longer', 'Keyboard arrows work too'],
     r4: 'Final round', r4how: 'Everything at once: tap the <em>blue stars</em>, the <em>targets</em> and the <em>golden ones</em>. Pink stars are traps.',
-    r4rules: ['Lasts 12 seconds', 'A pink star takes 60 points and breaks your streak', 'With a streak, everything is worth x2 or x3'],
+    r4rules: ['Lasts 12 seconds', 'A pink star costs you 60 points and breaks your streak', 'With a streak, everything is worth x2 or x3'],
     d4a: 'Tap it all', d4b: 'Except pink', tip4: 'Everything but pink',
     d1a: "Don't tap", d1b: 'Tap!', d2a: 'Pops up', d2b: 'Bullseye', d3a: 'Watch', d3b: 'Repeat',
     tip1: 'Only the blue star', tip2: 'Aim for the center', tip3: 'Watch and repeat the call',
-    wait: 'Wait…', waitSub: 'Tap only the blue star', go: 'Now!', goSub: 'Tap now', wrong: 'Not that one!', wrongSub: 'That was not the blue star', missed: 'It got away', missedSub: 'The star flew by untouched', bull: 'Bullseye!', streak: 'Streak', multUp: (m) => `Streak! Points x${m}`, faster: 'Faster!', evenFaster: 'Even faster!', goldOn: 'Golden targets! Worth more', lastSecs: 'Last seconds!', trapHit: 'Trap! −60', trapsLbl: (n) => `Traps: ${n}`, sumPts: (p) => `You scored <b>${p}</b> points`, sumMem: (b) => `Your longest call: <b>${b}</b> arrows`, sumFin: (h, tr) => `<b>${h}</b> hits · <b>${tr}</b> ${tr === 1 ? 'trap' : 'traps'}`, niceP: (g) => `Correct! +${g}`, sumTitle: 'Result', tapNext: 'Tap to continue', sumStars: (ok, n) => `You tapped <b>${ok} of ${n}</b> blue stars`, sumAvg: (ms) => `Your average: <b>${ms} ms</b> · A pro: 210 ms`, sumHits: (h) => `You hit <b>${h}</b> ${h === 1 ? 'target' : 'targets'}`, sumBulls: (b, a) => `<b>${b}</b> bullseyes · Accuracy <b>${a}%</b>`, sumBigStars: (ok, n) => `${ok}/${n}`, hitMs: (ms) => `Nice! ${ms} ms`,
+    wait: 'Wait…', waitSub: 'Tap only the blue star', go: 'Now!', goSub: 'Tap now', wrong: 'Not that one!', wrongSub: 'That was not the blue star', missed: 'It got away', missedSub: 'The star flew by untouched', bull: 'Bullseye!', streak: 'Streak', multUp: (m) => `Streak! Points x${m}`, faster: 'Faster!', evenFaster: 'Even faster!', goldOn: 'Golden targets! Worth more', lastSecs: 'Last seconds!', trapHit: 'Trap! −60', trapsLbl: (n) => `Traps: ${n}`, sumPts: (p) => `You scored <b>${p}</b> points`, sumMem: (b) => `Your longest call: <b>${b}</b> arrows`, sumFin: (h, tr) => `<b>${h}</b> hits · <b>${tr}</b> ${tr === 1 ? 'trap' : 'traps'}`, niceP: (g) => `Correct! +${g}`, sumTitle: 'Result', tapNext: 'Tap to continue', sumStars: (ok, n) => `You tapped <b>${ok} of ${n}</b> blue stars`, sumAvg: (ms) => `Your average: <b>${ms} ms</b> · A pro: ~210 ms`, sumHits: (h) => `You hit <b>${h}</b> ${h === 1 ? 'target' : 'targets'}`, sumBulls: (b, a) => `<b>${b}</b> bullseyes · Accuracy <b>${a}%</b>`, sumBigStars: (ok, n) => `${ok}/${n}`, hitMs: (ms) => `Nice! ${ms} ms`,
     early: 'Too soon', earlySub: 'You tapped early · counts as slow',
     rate: (ms) => ms < 250 ? 'Lightning fast!' : ms < 330 ? 'Very fast' : ms < 420 ? 'Good' : 'A bit slow',
     hitsLbl: (n) => `Hits: ${n}`,
-    watch: 'Watch the call', yourTurn: 'Now repeat it', nice: 'Correct! Next one is longer', oops: 'Wrong · next one',
-    tierRookie: 'Rookie', tierContender: 'On trial', tierSemi: 'Team substitute', tierPro: 'Signed as a starter',
-    msgPro: (d) => `You beat the pro by <b>${d}</b> points!`,
-    msgBelow: (d) => `You were <b>${d}</b> points away from pro level.`,
+    watch: 'Watch the call', yourTurn: 'Now repeat it', nice: 'Correct! Next one is longer', oops: 'Missed it · here comes another',
+    tierRookie: 'Rookie', tierContender: 'On trial', tierSemi: 'Substitute', tierPro: 'Signed as a starter',
+    msgPro: (d) => `You made the team! You beat the pro by <b>${d}</b> points.`,
+    msgBelow: (d) => `You were <b>${d}</b> points short of making the team.`,
     pos: (p, n) => `Rank ${p} of ${n} today`, posFirst: 'First score of the day',
-    sReflex: 'Reflexes', sAim: 'Aim', sMem: 'Memory', sFin: 'Final', vFin: (h) => `${h} ${h === 1 ? 'hit' : 'hits'}`, proOf: (p) => `Pro: ${p}`,
+    sReflex: 'Reflexes', sAim: 'Aim', sMem: 'Memory', sFin: 'Final', vFin: (h) => `${h} ${h === 1 ? 'hit' : 'hits'}`, proOf: (p) => `Estimated pro: ${p}`,
     vReflex: (ms) => `${ms} ms`, vAim: (h) => `${h} ${h === 1 ? 'hit' : 'hits'}`, vMem: (b) => `${b} arrows`,
     proRef: 'Pro', player: (n) => `Player ${n}`, wins: (n) => `${n} wins!`, tie: "It's a tie!",
     handTitle: "Player 2's turn", handHow: (s) => `Player 1 scored <em>${s}</em> points. Hand over to player 2.`,
     go2: 'Start!',
+    roleLbl: 'Your role on the team', youLbl: 'You', proLbl: 'Pro',
+    role: { entry: 'Entry fragger', sniper: 'Sniper', igl: 'Shotcaller', clutch: 'Clutch player', flex: 'Flex' },
+    roleWhy: { entry: 'Reflexes are your thing: you react first and open the play.', sniper: 'Aim is your thing: when you line it up, you hit it.', igl: 'Memory is your thing: you remember every call. You could lead the team.', clutch: 'You play best under pressure: the final round was your best moment.', flex: 'You are even across the board: you can play any role.' },
+    proNote: 'The pro score is an estimate from simulated runs, not a real player\'s score.',
   },
 };
 const t = (k, ...a) => { const v = (T[cfg.lang] || T.es)[k] ?? T.en[k]; return typeof v === 'function' ? v(...a) : v; };
@@ -117,13 +125,21 @@ const fmt = (n) => Number(n).toLocaleString(cfg.lang === 'es' ? 'es-PY' : 'en-US
 
 /* ---------- scoring ---------- */
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const ROUND = { reflexTries: 6, aimTime: 20000, memTime: 25000, finTime: 12000 };
+const ROUND = { reflexTries: 6, aimTime: 20000, memTime: 18000, finTime: 12000 };
 // Pro benchmark: what a strong competitive player is expected to reach (editable estimate,
 // calibrated with simulated runs — see tests/calibrate.py).
 // Simulated runs (23/12/2026): perfect bot 11.6k, bot "pro" 6.8k–8.5k (superhuman aim), casual bot 3.6k.
 const PRO = { reflexAvg: 210, aimHits: 26, memBest: 7, finHits: 16 };
 const PRO_PTS = { reflex: 1650, aim: 2000, mem: 1290, fin: 1700 };
 PRO_PTS.total = PRO_PTS.reflex + PRO_PTS.aim + PRO_PTS.mem + PRO_PTS.fin;
+const PRO_BASE = { ...PRO_PTS };
+// the booth operator can replace the estimate with a real player's score (operator panel)
+function applyPro(total) {
+  const k = total > 0 ? total / PRO_BASE.total : 1;
+  ['reflex', 'aim', 'mem', 'fin'].forEach((s) => { PRO_PTS[s] = Math.round(PRO_BASE[s] * k); });
+  PRO_PTS.total = PRO_PTS.reflex + PRO_PTS.aim + PRO_PTS.mem + PRO_PTS.fin;
+}
+applyPro(+cfg.pro || 0);
 
 /* ---------- storage ---------- */
 function load(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }
@@ -597,7 +613,7 @@ function roundAim() {
   });
 }
 
-/* ----- round 3: call memory (shown faster as calls get longer) ----- */
+/* ----- round 3: call memory (shown faster as calls get longer; the clock pauses while the call is shown) ----- */
 function roundMemory() {
   return new Promise((done) => {
     playScreen('memory', 3);
@@ -608,7 +624,8 @@ function roundMemory() {
     const say = (txt, cls) => { status.textContent = txt; status.className = 'mem-status ' + (cls || ''); };
     const tick = (now) => {
       if (over) return;
-      elapsed += now - lastTick; lastTick = now;
+      if (phase === 'input') elapsed += now - lastTick; // the clock only runs while it's your turn
+      lastTick = now;
       setBar(1 - elapsed / ROUND.memTime);
       if (elapsed >= ROUND.memTime) return finish();
       requestAnimationFrame(tick);
@@ -632,7 +649,7 @@ function roundMemory() {
       phase = 'show'; box.classList.add('locked'); say(t('watch'), 'watch');
       if (L >= 6 && !saidFast) { saidFast = true; toast(t('faster')); }
       seq = Array.from({ length: L }, () => DIRS[Math.floor(Math.random() * 4)]); pos = 0; drawSeq();
-      const on = Math.max(220, 430 - (L - 3) * 40), gap = Math.max(80, 140 - (L - 3) * 12);
+      const on = Math.max(380, 650 - (L - 3) * 45), gap = Math.max(150, 260 - (L - 3) * 18);
       await sleep(500);
       for (let i = 0; i < seq.length; i++) {
         if (over) return;
@@ -794,6 +811,33 @@ function statsHTML(r) {
   return STAT_ROWS(r).map(([name, val, proVal, pts, proPts]) =>
     `<div class="stat ${pts >= proPts ? 'win' : ''}"><small>${name}</small><b>${val}</b><em>${fmt(pts)} pts · ${t('proRef')}: <strong>${proVal}</strong></em><div class="meter"><i style="width:${meterPct(pts, proPts)}%"></i><u style="left:${meterPct(proPts, proPts)}%"></u></div></div>`).join('');
 }
+/* ----- scouting report: the team role that fits the profile + radar vs the pro ----- */
+const SKILLS = ['reflex', 'aim', 'mem', 'fin'];
+const skillFrac = (r) => SKILLS.map((k) => clamp((r[k].pts || 0) / PRO_PTS[k], 0, 1.4));
+function roleOf(r) {
+  const f = skillFrac(r), max = Math.max(...f), min = Math.min(...f);
+  if (max - min < 0.18) return 'flex';
+  return ['entry', 'sniper', 'igl', 'clutch'][f.indexOf(max)];
+}
+function radarSVG(r) {
+  const C = 80, R = 62, ang = [-90, 0, 90, 180].map((a) => a * Math.PI / 180);
+  const pt = (v, i) => [C + Math.cos(ang[i]) * R * v, C + Math.sin(ang[i]) * R * v].map((n) => n.toFixed(1)).join(',');
+  const poly = (vals) => vals.map(pt).join(' ');
+  const you = skillFrac(r).map((v) => Math.max(0.06, v / 1.4)), pro = [1, 1, 1, 1].map(() => 1 / 1.4);
+  const lab = [t('sReflex'), t('sAim'), t('sMem'), t('sFin')];
+  const lp = [[C, 9, 'middle'], [C + R + 8, C + 4, 'start'], [C, C + R + 17, 'middle'], [C - R - 8, C + 4, 'end']];
+  return `<svg class="radar" viewBox="-52 0 264 168" role="img" aria-label="${t('roleLbl')}">`
+    + [0.33, 0.66, 1].map((k) => `<polygon class="rg" points="${poly([k, k, k, k])}"/>`).join('')
+    + ang.map((_, i) => `<line class="rg" x1="${C}" y1="${C}" x2="${pt(1, i).split(',')[0]}" y2="${pt(1, i).split(',')[1]}"/>`).join('')
+    + `<polygon class="rp" points="${poly(pro)}"/><polygon class="ry" points="${poly(you)}"/>`
+    + lab.map((l, i) => `<text x="${lp[i][0]}" y="${lp[i][1]}" text-anchor="${lp[i][2]}">${l.toUpperCase()}</text>`).join('')
+    + `</svg>`;
+}
+function roleHTML(r) {
+  const k = roleOf(r);
+  return `<div class="role-head"><small>${t('roleLbl')}</small><b>${t('role')[k]}</b><p>${t('roleWhy')[k]}</p>`
+    + `<div class="role-key"><span class="ky">${t('youLbl')}</span><span class="kp">${t('proLbl')}</span></div></div>${radarSVG(r)}`;
+}
 function setTier(el, total) { const x = tierHTML(total); el.innerHTML = x.html; el.classList.toggle('pro', x.pro); }
 
 function results() {
@@ -806,6 +850,8 @@ function results() {
   $('#res-pos').textContent = b.length ? t('pos', pos, b.length + 1) : t('posFirst');
   $('#res-stats').innerHTML = statsHTML(res);
   $('#res-of').textContent = t('proOf', fmt(PRO_PTS.total));
+  $('#res-role').innerHTML = roleHTML(res);
+  $('#res-note').textContent = cfg.pro ? '' : t('proNote');
   savedName = '';
   $('#entry').style.display = ''; $('#share').style.display = 'none';
   beep(res.total >= PRO_PTS.total ? 1047 : 523, 0.25, 'triangle', 0.12);
@@ -858,7 +904,7 @@ function initialsEntry() {
 }
 
 /* ---------- QR score card ---------- */
-function cardPayload(r, name) { return [name, r.total, r.reflex.avg, r.reflex.pts, r.aim.hits, r.aim.pts, r.mem.best, r.mem.pts, cfg.event, new Date().toISOString().slice(0, 10), cfg.lang, r.fin.hits, r.fin.pts]; }
+function cardPayload(r, name) { return [name, r.total, r.reflex.avg, r.reflex.pts, r.aim.hits, r.aim.pts, r.mem.best, r.mem.pts, cfg.event, new Date().toISOString().slice(0, 10), cfg.lang, r.fin.hits, r.fin.pts, PRO_PTS.total]; }
 function cardURL(p) { return (cfg.url || location.href).split('#')[0] + '#c=' + encodeURIComponent(p.join('|')); }
 function renderQR() {
   try {
@@ -867,14 +913,16 @@ function renderQR() {
   } catch { $('#qr').textContent = ''; }
 }
 function openCard(a) {
-  const [n, s, ra, rp, ah, ap, mb, mp, e, d, l, fh, fp] = a;
+  const [n, s, ra, rp, ah, ap, mb, mp, e, d, l, fh, fp, pt] = a;
   if (l && T[l]) cfg.lang = l;
+  applyPro(+pt || 0);
   applyI18n();
   const r = { total: +s, reflex: { avg: +ra, pts: +rp }, aim: { hits: +ah, pts: +ap }, mem: { best: +mb, pts: +mp }, fin: { hits: +(fh || 0), pts: +(fp || 0) } };
   $('#card-name').textContent = n;
   $('#card-total').textContent = fmt(r.total); $('#card-of').textContent = t('proOf', fmt(PRO_PTS.total));
   setTier($('#card-tier'), r.total);
   $('#card-stats').innerHTML = statsHTML(r);
+  $('#card-role').innerHTML = roleHTML(r);
   $('#card-event').textContent = [e, d].filter(Boolean).join(' · ');
   show('s-card'); handler = null;
   $('#btn-card-dl').onclick = () => downloadCard(n, r, e, d);
@@ -891,8 +939,9 @@ function downloadCard(n, r, e, d) {
   x.fillStyle = '#ffc94d'; x.font = '700 72px Chakra, sans-serif'; x.fillText(n, 100, 590);
   x.fillStyle = '#eef4ff'; x.font = '700 210px Chakra, sans-serif'; x.fillText(fmt(r.total), 100, 800);
   x.fillStyle = '#8593aa'; x.font = '600 44px Chakra, sans-serif'; x.fillText(t('proOf', fmt(PRO_PTS.total)).toUpperCase() + ' · ' + tierOf(r.total).name.toUpperCase(), 100, 870);
+  x.fillStyle = '#ff4fd8'; x.font = '700 40px Chakra, sans-serif'; x.fillText((t('roleLbl') + ': ' + t('role')[roleOf(r)]).toUpperCase(), 100, 940);
   STAT_ROWS(r).forEach(([nm, v, , p, pro], i) => {
-    const y = 960 + i * 78;
+    const y = 1020 + i * 66;
     x.fillStyle = '#eef4ff'; x.font = '700 36px Chakra, sans-serif'; x.fillText(nm.toUpperCase(), 100, y);
     x.fillStyle = '#8593aa'; x.font = '600 32px Inter, sans-serif'; x.fillText(v, 100, y + 40);
     x.fillStyle = 'rgba(180,210,255,.18)'; x.fillRect(480, y - 8, 500, 10);
@@ -930,12 +979,13 @@ function renderBoard() {
 let opReturn = null;
 function openOp() {
   opReturn = current; const prevHandler = handler; handler = null;
-  $('#op-event').value = cfg.event; $('#op-lang').value = cfg.lang; $('#op-sound').value = cfg.sound; $('#op-url').value = cfg.url;
+  $('#op-event').value = cfg.event; $('#op-lang').value = cfg.lang; $('#op-sound').value = cfg.sound; $('#op-url').value = cfg.url; $('#op-pro').value = cfg.pro || '';
   const b = board();
   $('#op-stats').textContent = `Hoy: ${b.length} puntajes · mejor ${b[0] ? b[0].s : '—'} · pro ${PRO_PTS.total}`;
   show('s-op');
   $('#op-close').onclick = () => {
     cfg.event = $('#op-event').value.trim(); cfg.lang = $('#op-lang').value; cfg.sound = $('#op-sound').value; cfg.url = $('#op-url').value.trim();
+    cfg.pro = String(Math.max(0, parseInt($('#op-pro').value, 10) || 0) || ''); applyPro(+cfg.pro || 0);
     save(CFG_KEY, cfg); applyI18n();
     if (opReturn === 's-attract' || !prevHandler) attract(); else { show(opReturn); handler = prevHandler; }
   };

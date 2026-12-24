@@ -37,7 +37,7 @@ def run_once(p):
     skip_summary(pg)
     ready(pg); shoot_round(pg, 20.3, P['shot'], P['acc']); skip_summary(pg)
     ready(pg); pg.evaluate(WATCH); t0 = time.time()
-    while time.time() - t0 < 25.5 and not pg.locator('.sumcard').count():
+    while time.time() - t0 < 90 and not pg.locator('.sumcard').count():
         st = pg.evaluate("document.querySelector('#mem-status').textContent")
         if st in ('Ahora repetila', 'Now repeat it'):
             seq = pg.evaluate("window.__seq"); pg.evaluate("window.__seq = []")

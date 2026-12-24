@@ -51,7 +51,7 @@ def run(p, name, vp, touch):
     pg.wait_for_function("document.querySelector('#memory').classList.contains('on')", timeout=12000)
     time.sleep(1.5); pg.screenshot(path=f'{OUT}/{name}_5_memory.png')
     t0 = time.time()
-    while not pg.locator('.sumcard').count() and time.time() - t0 < 40:
+    while not pg.locator('.sumcard').count() and time.time() - t0 < 70:
         d = random.choice(['up', 'down', 'left', 'right'])
         try: tap(f'.key.{d}')
         except Exception: pass

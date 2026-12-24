@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#05080f">
-<title>Pro or Not? — esports skill check</title>
-<meta name="description" content="A 60-second booth mini game: reflexes, aim and call memory, scored against a pro benchmark with a daily leaderboard and a shareable QR score card.">
+<title>Pro or Not? — Cloud9 Tryouts</title>
+<meta name="description" content="A 90-second booth mini game: reflexes, aim and call memory, scored against a pro benchmark with a daily leaderboard and a shareable QR score card.">
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
@@ -100,8 +100,10 @@
         <p class="res-msg" id="res-msg"></p>
         <p class="res-pos" id="res-pos"></p>
         <div class="stats" id="res-stats"></div>
+        <p class="res-note" id="res-note"></p>
       </div>
       <div class="res-side">
+        <div class="panel frame role" id="res-role"></div>
         <div id="entry" class="panel frame entry">
           <p class="side-title" data-i18n="initials"></p>
           <div class="slots" id="slots"></div>
@@ -133,6 +135,7 @@
       <p class="card-name" id="card-name"></p>
       <div class="score-line"><b id="card-total">0</b><span id="card-of"></span></div>
       <div class="tier" id="card-tier"></div>
+      <div class="role" id="card-role"></div>
       <div class="stats" id="card-stats"></div>
       <p class="card-event" id="card-event"></p>
     </div>
@@ -148,6 +151,7 @@
       <select id="op-lang"><option value="es">Español</option><option value="en">English</option></select>
     </label>
     <label>Sonido / Sound <select id="op-sound"><option value="1">On</option><option value="0">Off</option></select></label>
+    <label>Puntaje pro real / Real pro score (vacío = estimado 6640)<input id="op-pro" inputmode="numeric" placeholder="6640"></label>
     <label>URL para el QR / Share URL (vacío = esta página)<input id="op-url" placeholder="https://…"></label>
     <div class="op-row">
       <button id="op-full" class="btn ghost small"><span>Fullscreen</span></button>
