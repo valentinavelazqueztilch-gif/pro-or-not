@@ -39,8 +39,30 @@
         <header><span data-i18n="today"></span><em id="board-count"></em></header>
         <div class="record" id="record"></div>
         <ol id="board" class="board"></ol>
+        <div class="dare" id="dare"></div>
         <footer><span data-i18n="proline"></span><b id="pro-score"></b></footer>
       </aside>
+    </div>
+    <!-- booth showcase: plays by itself while nobody is playing -->
+    <div class="showcase" id="showcase">
+      <div class="sc-slide" id="sc-rank">
+        <p class="chip"><i></i><span data-i18n="today"></span></p>
+        <h2 class="sc-title" data-i18n="showRank"></h2>
+        <p class="sc-sub" id="sc-rank-sub"></p>
+        <ol class="big-board" id="big-board"></ol>
+      </div>
+      <div class="sc-slide" id="sc-replay">
+        <p class="chip"><i></i><span data-i18n="replayTitle"></span></p>
+        <h2 class="sc-title" id="sc-replay-name"></h2>
+        <div class="replay-box frame"><canvas id="replay-cv"></canvas><b class="replay-score" id="replay-score"></b></div>
+      </div>
+      <div class="sc-slide" id="sc-dare">
+        <p class="chip"><i></i><span data-i18n="dareTitle"></span></p>
+        <h2 class="sc-dare-name" id="sc-dare-name"></h2>
+        <p class="sc-dare-score" id="sc-dare-score"></p>
+        <p class="sc-sub" id="sc-dare-sub"></p>
+      </div>
+      <p class="sc-cta"><span data-i18n="tapToPlay"></span></p>
     </div>
   </section>
 
@@ -63,7 +85,7 @@
   <section id="s-play" class="screen">
     <header class="hud">
       <div class="hud-left"><span class="hud-round" id="hud-round"></span><span class="hud-tip" id="hud-tip"></span></div>
-      <div class="hud-right"><span class="hud-combo" id="hud-combo"></span><span class="hud-player" id="hud-player"></span><span class="hud-label" data-i18n="points"></span><b id="hud-points">0</b></div>
+      <div class="hud-right"><span class="hud-pace" id="hud-pace"></span><span class="hud-combo" id="hud-combo"></span><span class="hud-player" id="hud-player"></span><span class="hud-label" data-i18n="points"></span><b id="hud-points">0</b></div>
       <div class="hud-bar"><i id="hud-time"></i></div>
     </header>
     <div id="stage" class="stage frame">
@@ -113,8 +135,25 @@
           <p class="side-title" data-i18n="scan"></p>
           <div id="qr" class="qr"></div>
           <p class="side-note" data-i18n="scan2"></p>
+          <button id="btn-clip" class="btn ghost small clip"><span></span></button>
         </div>
         <button id="btn-again" class="btn ghost small"><span data-i18n="again"></span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIGNING ANNOUNCEMENT (beat the pro) -->
+  <section id="s-signed" class="screen">
+    <canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
+    <div class="signed" id="signed">
+      <div class="jersey" id="jersey"></div>
+      <div class="signed-text">
+        <p class="chip"><i></i><span data-i18n="signedKicker"></span></p>
+        <h2 class="stamp"><span data-i18n="signedStamp"></span></h2>
+        <p class="signed-name" id="signed-name"></p>
+        <p class="signed-meta" id="signed-meta"></p>
+        <p class="signed-score" id="signed-score"></p>
+        <button id="btn-signed" class="btn primary"><span data-i18n="signedNext"></span></button>
       </div>
     </div>
   </section>
@@ -139,7 +178,8 @@
       <div class="stats" id="card-stats"></div>
       <p class="card-event" id="card-event"></p>
     </div>
-    <button id="btn-card-dl" class="btn primary small"><span data-i18n="download"></span></button>
+    <button id="btn-card-clip" class="btn primary small clip"><span></span></button>
+    <button id="btn-card-dl" class="btn ghost small"><span data-i18n="download"></span></button>
     <button id="btn-card-play" class="btn ghost small"><span data-i18n="tryit"></span></button>
   </section>
 
@@ -151,6 +191,11 @@
       <select id="op-lang"><option value="es">Español</option><option value="en">English</option></select>
     </label>
     <label>Sonido / Sound <select id="op-sound"><option value="1">On</option><option value="0">Off</option></select></label>
+    <div class="op-row">
+      <label>Música / Music <select id="op-music"><option value="1">On</option><option value="0">Off</option></select></label>
+      <label>Relator / Announcer <select id="op-voice"><option value="1">On</option><option value="0">Off</option></select></label>
+    </div>
+    <label>Nombre del pro / Pro name (desafío en el stand)<input id="op-proname" maxlength="18" placeholder="PRO"></label>
     <label>Puntaje pro real / Real pro score (vacío = estimado 6640)<input id="op-pro" inputmode="numeric" placeholder="6640"></label>
     <label>URL para el QR / Share URL (vacío = esta página)<input id="op-url" placeholder="https://…"></label>
     <div class="op-row">
@@ -166,6 +211,8 @@
   <div id="corner" class="corner" aria-hidden="true"></div>
 </div>
 <script src="vendor/qrcode.js"></script>
+<script src="voice/voice.js"></script>
+<script src="src/fx.js"></script>
 
 <script src="src/game.js"></script>
 </body>

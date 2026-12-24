@@ -9,7 +9,7 @@ import base64
 css = re.sub(r'url\(\.\./img/([^)]+)\)', lambda m: 'url(data:image/jpeg;base64,' + base64.b64encode((root / 'img' / m.group(1)).read_bytes()).decode() + ')', css)
 css = re.sub(r'url\(\.\./fonts/([^)]+)\)', lambda m: 'url(data:font/woff2;base64,' + base64.b64encode((root / 'fonts' / m.group(1)).read_bytes()).decode() + ')', css)
 html = html.replace('<link rel="stylesheet" href="src/style.css">', '<style>\n' + css + '\n</style>')
-for src in ['vendor/qrcode.js', 'src/game.js']:
+for src in ['vendor/qrcode.js', 'voice/voice.js', 'src/fx.js', 'src/game.js']:
     js = (root / src).read_text(encoding='utf-8').replace('</script', '<\\/script')
     html = html.replace(f'<script src="{src}"></script>', '<script>\n' + js + '\n</script>')
 out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else root / 'dist/pro-or-not.html')

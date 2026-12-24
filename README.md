@@ -28,6 +28,13 @@ Hits in a row build a streak (x2, x3). Each round starts with a short tutorial s
 - **QR score card**: the player scans it and gets their card (score, role, radar) on their phone, and can save it as an image.
 - **Operator panel** (key **O**, or hold the top-left corner 3 s): event name, language (ES/EN), sound, share URL, fullscreen, CSV export of the day's scores, reset, and a field to **replace the estimated pro score with a real player's score** at the event.
 - Returns to the title screen by itself after 40 s idle.
+- **Sounds like an event.** Generated esports music that speeds up in the final round, an announcer (ES/EN) for countdowns, bullseyes, streaks and traps, arena reverb, crowd cheers. All sound is synthesized in the browser with Web Audio except the announcer lines (short clips in `voice/voice.js`, made with `voice/make_voice.py`). Music and announcer can be switched off in the operator panel.
+- **Hit feel.** Every hit lands with sparks, a ring, a short screen shake, punchy score pop-ups and a phone vibration; a bullseye or golden target triggers a brief slow motion (targets slow down, the round clock does not). Respects *reduce motion*.
+- **Live race against the pro** in the HUD: how many points ahead or behind the pro you are at that exact moment of the tryout.
+- **Signing announcement** when you beat the pro: your own jersey with your initials and number, a FICHADO / SIGNED stamp, crowd and confetti.
+- **Booth showcase** while nobody plays: a big top 10 readable from across the hall, a replay of the day's record (the best seconds of the final round, rebuilt from the recorded shots) and the "Beat the pro" challenge with how many people beat them today.
+- **Beat the pro, live:** the operator can type the real pro's name and score; the challenge, the HUD race and the results all use it.
+- **Video for social media:** the score card (on the player's phone, from the QR) records a 10–12 s vertical clip in the browser (title, highlight replay, final score, stamp) with sound, ready to share. The highlight travels inside the QR, no server needed.
 
 ## About the pro score
 
