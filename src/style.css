@@ -65,6 +65,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .actions{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
 .actions .primary{min-width:300px}
 .event{margin:18px 0 0;color:var(--muted);font:600 14px var(--display);letter-spacing:.14em;text-transform:uppercase;min-height:1em}
+.credit{margin:14px 0 0;color:var(--muted);font-size:12px;line-height:1.4}
 
 .rank{padding:22px 24px}
 .rank header{display:flex;justify-content:space-between;align-items:baseline;font:700 15px var(--display);letter-spacing:.18em;text-transform:uppercase;color:var(--cyan2)}

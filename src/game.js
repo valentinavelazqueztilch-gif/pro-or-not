@@ -7,7 +7,8 @@
 
 /* ---------- config ---------- */
 const CFG_KEY = 'pon_cfg';
-const cfg = Object.assign({ event: '', lang: 'es', sound: '1', music: '1', voice: '1', url: '', proName: '' }, load(CFG_KEY, {}));
+const cfg = Object.assign({ event: '', lang: 'en', sound: '1', music: '1', voice: '1', url: '', proName: '' }, load(CFG_KEY, {}));
+if (cfg.lang !== 'es' && cfg.lang !== 'en') cfg.lang = 'en';
 const FX = window.FX;
 FX.config({ sound: () => cfg.sound === '1', music: () => cfg.music !== '0', voice: () => cfg.voice !== '0', lang: () => cfg.lang });
 const proLabel = () => cfg.proName || 'PRO';
@@ -81,7 +82,7 @@ const T = {
     showRank: 'Los mejores de hoy', rankSub: (n, b) => `${n} ${n === 1 ? 'jugador' : 'jugadores'} · ${b} ${b === 1 ? 'fichado' : 'fichados'}`,
     replayTitle: 'Repetición del récord', replayFinal: 'Ronda final',
     dareTitle: 'Desafío al pro', dareScore: (s) => `${s} puntos`, beatCount: (b, n) => `Hoy le ${b === 1 ? 'ganó' : 'ganaron'} <b>${b}</b> de ${n} ${n === 1 ? 'jugador' : 'jugadores'}`, nobodyYet: 'Nadie le ganó todavía. ¿Vos podés?', dareEst: 'puntaje estimado',
-    tapToPlay: 'Tocá la pantalla para jugar',
+    tapToPlay: 'Tocá la pantalla para jugar', credit: 'Hecho con JetBrains WebStorm + Junie',
     clipBtn: 'Video para redes', clipMaking: (p) => `Armando el video… ${p}%`, clipReady: 'Guardar video', clipFail: 'Este navegador no puede grabar video', highlights: 'Mejores momentos', clipVs: (p) => `Pro: ${p}`,
   },
   en: {
@@ -133,11 +134,13 @@ const T = {
     showRank: "Today's best", rankSub: (n, b) => `${n} ${n === 1 ? 'player' : 'players'} · ${b} signed`,
     replayTitle: 'Record replay', replayFinal: 'Final round',
     dareTitle: 'Beat the pro', dareScore: (s) => `${s} points`, beatCount: (b, n) => `<b>${b}</b> of ${n} ${n === 1 ? 'player' : 'players'} beat them today`, nobodyYet: 'Nobody has beaten them yet. Can you?', dareEst: 'estimated score',
-    tapToPlay: 'Tap the screen to play',
+    tapToPlay: 'Tap the screen to play', credit: 'Built with JetBrains WebStorm + Junie',
     clipBtn: 'Video for social', clipMaking: (p) => `Making the video… ${p}%`, clipReady: 'Save video', clipFail: 'This browser cannot record video', highlights: 'Highlights', clipVs: (p) => `Pro: ${p}`,
   },
 };
-const t = (k, ...a) => { const v = (T[cfg.lang] || T.es)[k] ?? T.en[k]; return typeof v === 'function' ? v(...a) : v; };
+const requestedLang = new URLSearchParams(location.search).get('lang');
+if (requestedLang === 'es' || requestedLang === 'en') cfg.lang = requestedLang;
+const t = (k, ...a) => { const v = (T[cfg.lang] || T.en)[k] ?? T.en[k]; return typeof v === 'function' ? v(...a) : v; };
 const fmt = (n) => Number(n).toLocaleString(cfg.lang === 'es' ? 'es-PY' : 'en-US');
 
 /* ---------- scoring ---------- */

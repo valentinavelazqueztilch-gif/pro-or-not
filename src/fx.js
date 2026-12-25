@@ -5,7 +5,7 @@
 'use strict';
 const AC = window.AudioContext || window.webkitAudioContext;
 const FX = window.FX = {};
-const opts = { sound: () => true, music: () => true, voice: () => true, lang: () => 'es' };
+const opts = { sound: () => true, music: () => true, voice: () => true, lang: () => 'en' };
 FX.config = (o) => Object.assign(opts, o);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const reduce = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })();
