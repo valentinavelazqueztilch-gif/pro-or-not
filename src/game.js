@@ -7,10 +7,14 @@
 
 /* ---------- config ---------- */
 const CFG_KEY = 'pon_cfg';
-const cfg = Object.assign({ event: '', lang: 'en', sound: '1', music: '1', voice: '1', url: '', proName: '' }, load(CFG_KEY, {}));
+const cfg = Object.assign({ event: '', lang: 'en', sound: '1', music: '1', voice: '1', motion: 'auto', url: '', proName: '' }, load(CFG_KEY, {}));
 if (cfg.lang !== 'es' && cfg.lang !== 'en') cfg.lang = 'en';
+if (!['auto', 'on', 'off'].includes(cfg.motion)) cfg.motion = 'auto';
 const FX = window.FX;
-FX.config({ sound: () => cfg.sound === '1', music: () => cfg.music !== '0', voice: () => cfg.voice !== '0', lang: () => cfg.lang });
+FX.config({ sound: () => cfg.sound === '1', music: () => cfg.music !== '0', voice: () => cfg.voice !== '0', lang: () => cfg.lang, motion: () => cfg.motion });
+function syncMotion() { document.body.dataset.reducedMotion = String(FX.reduce()); }
+syncMotion();
+try { const mq = matchMedia('(prefers-reduced-motion: reduce)'); if (mq.addEventListener) mq.addEventListener('change', syncMotion); else if (mq.addListener) mq.addListener(syncMotion); } catch {}
 const proLabel = () => cfg.proName || 'PRO';
 
 /* ---------- icons ---------- */
@@ -372,7 +376,7 @@ const stageEl = () => $('#stage');
 let lastSlow = 0, lastBullSay = 0;
 function bullFX() { // slow motion + voice on a bullseye, never more than once every 1.4 s
   const n = performance.now();
-  if (n - lastSlow > 1400) { lastSlow = n; FX.slowmo(); const st = stageEl(); st.classList.remove('slow'); void st.offsetWidth; st.classList.add('slow'); }
+  if (!FX.reduce() && n - lastSlow > 1400) { lastSlow = n; FX.slowmo(); const st = stageEl(); st.classList.remove('slow'); void st.offsetWidth; st.classList.add('slow'); }
   if (n - lastBullSay > 4500) { lastBullSay = n; FX.say(Math.random() < 0.5 ? 'bull' : 'bull2'); }
 }
 
@@ -512,14 +516,14 @@ function roundReflex() {
       if (star) {
         const k = clamp((now - star.born) / 90, 0, 1);
         let s = 0.5 + 0.5 * k;
-        if (star.hitAt) s *= 1 + 0.25 * clamp((now - star.hitAt) / 160, 0, 1);
+        if (star.hitAt) { if (!FX.reduce()) s *= 1 + 0.25 * clamp((now - star.hitAt) / 160, 0, 1); }
         else { star.x += star.vx * dt; star.rot += 0.0012 * dt; }
         cx.save(); cx.translate(star.x, star.y); cx.rotate(star.rot);
         cx.shadowColor = 'rgba(25,195,255,.8)'; cx.shadowBlur = 24;
         shapePath(cx, 'star', star.r * s); cx.fillStyle = '#19c3ff'; cx.fill();
         cx.shadowBlur = 0; cx.lineWidth = 3; cx.strokeStyle = '#eef4ff'; cx.stroke(); cx.restore();
         if (star.hitAt) {
-          const h = clamp((now - star.hitAt) / 450, 0, 1), rr = Math.max(star.r * (1.4 + h * 0.5), 40);
+          const h = clamp((now - star.hitAt) / 450, 0, 1), rr = Math.max(star.r * (1.4 + (FX.reduce() ? 0 : h * 0.5)), 40);
           cx.lineWidth = 4; cx.strokeStyle = '#3ddc97'; cx.beginPath(); cx.arc(star.x, star.y, rr, 0, Math.PI * 2); cx.stroke();
           const bx = star.x + rr * 0.72, by = star.y - rr * 0.72, br = Math.max(14, star.r * 0.42);
           cx.fillStyle = '#3ddc97'; cx.beginPath(); cx.arc(bx, by, br, 0, Math.PI * 2); cx.fill();
@@ -557,8 +561,8 @@ function drawTarget(cx, tg, r, flip) {
 }
 function drawPops(cx, pops, now, z = 1) {
   for (const p of pops) {
-    const k = (now - p.at) / 750, s = 1 + 0.7 * Math.pow(1 - clamp(k * 5, 0, 1), 2);
-    cx.save(); cx.globalAlpha = 1 - Math.pow(k, 3); cx.translate(p.x, p.y - Math.sqrt(k) * 46 * z); cx.scale(s * z, s * z);
+    const k = (now - p.at) / 750, s = FX.reduce() ? 1 : 1 + 0.7 * Math.pow(1 - clamp(k * 5, 0, 1), 2);
+    cx.save(); cx.globalAlpha = 1 - Math.pow(k, 3); cx.translate(p.x, p.y - (FX.reduce() ? 0 : Math.sqrt(k) * 46 * z)); cx.scale(s * z, s * z);
     cx.textAlign = 'center'; cx.font = `700 ${p.big ? 32 : 25}px Chakra, sans-serif`; cx.lineJoin = 'round';
     cx.lineWidth = 6; cx.strokeStyle = 'rgba(4,5,20,.85)'; cx.strokeText(p.txt, 0, 0);
     cx.fillStyle = p.color || '#eef4ff'; cx.fillText(p.txt, 0, 0); cx.restore();
@@ -829,7 +833,7 @@ function roundFinal() {
     window.__ponTargets = () => { const r = cv.getBoundingClientRect(); return objs.filter((o) => !o.hitAt && o.kind !== 'trap' && o.x > 0 && o.x < C.W).map((o) => ({ x: r.left + o.x, y: r.top + o.y })); };
     const drawObj = (cx, o, now) => {
       let s = 1, a = 1;
-      if (o.hitAt) { const h = clamp((now - o.hitAt) / 220, 0, 1); s = 1 + h * 0.4; a = 1 - h; }
+      if (o.hitAt) { const h = clamp((now - o.hitAt) / 220, 0, 1); s = FX.reduce() ? 1 : 1 + h * 0.4; a = 1 - h; }
       cx.save(); cx.globalAlpha = a; cx.translate(o.x, o.y);
       if (o.kind === 'star' || o.kind === 'trap') {
         cx.rotate(o.rot); cx.shadowColor = o.kind === 'star' ? 'rgba(25,195,255,.8)' : 'rgba(255,61,154,.7)'; cx.shadowBlur = 18;
@@ -1076,14 +1080,14 @@ function renderBoard() {
 let opReturn = null;
 function openOp() {
   opReturn = current; const prevHandler = handler; handler = null;
-  $('#op-event').value = cfg.event; $('#op-lang').value = cfg.lang; $('#op-sound').value = cfg.sound; $('#op-url').value = cfg.url; $('#op-pro').value = cfg.pro || ''; $('#op-proname').value = cfg.proName || ''; $('#op-music').value = cfg.music || '1'; $('#op-voice').value = cfg.voice || '1';
+  $('#op-event').value = cfg.event; $('#op-lang').value = cfg.lang; $('#op-sound').value = cfg.sound; $('#op-url').value = cfg.url; $('#op-pro').value = cfg.pro || ''; $('#op-proname').value = cfg.proName || ''; $('#op-music').value = cfg.music || '1'; $('#op-voice').value = cfg.voice || '1'; $('#op-motion').value = cfg.motion;
   const b = board();
   $('#op-stats').textContent = `Hoy: ${b.length} puntajes · mejor ${b[0] ? b[0].s : '—'} · pro ${PRO_PTS.total}`;
   $('#op-report').innerHTML = reportHTML();
   show('s-op');
   $('#op-close').onclick = () => {
     cfg.event = $('#op-event').value.trim(); cfg.lang = $('#op-lang').value; cfg.sound = $('#op-sound').value; cfg.url = $('#op-url').value.trim();
-    cfg.proName = $('#op-proname').value.trim().slice(0, 18); cfg.music = $('#op-music').value; cfg.voice = $('#op-voice').value;
+    cfg.proName = $('#op-proname').value.trim().slice(0, 18); cfg.music = $('#op-music').value; cfg.voice = $('#op-voice').value; cfg.motion = $('#op-motion').value; syncMotion();
     if (cfg.sound !== '1' || cfg.music === '0') FX.musicOff(0.2); if (cfg.sound !== '1' || cfg.voice === '0') FX.stopVoice(); FX.preloadVoice();
     cfg.pro = String(Math.max(0, parseInt($('#op-pro').value, 10) || 0) || ''); applyPro(+cfg.pro || 0);
     save(CFG_KEY, cfg); applyI18n();
