@@ -5,6 +5,44 @@
 (() => {
 'use strict';
 
+// Keep game time and scheduled work still while the operator is using the booth.
+const realPerformance = window.performance;
+let pausedAt = null, pausedTotal = 0;
+const performance = { now: () => (pausedAt === null ? realPerformance.now() : pausedAt) - pausedTotal };
+const timers = new Map(), frames = new Map();
+let nextTimer = 0, nextFrame = 0;
+function setTimeout(fn, delay) {
+  const id = ++nextTimer, task = { fn, remaining: delay, started: performance.now(), native: null };
+  timers.set(id, task);
+  if (pausedAt === null) task.native = window.setTimeout(() => { timers.delete(id); fn(); }, delay);
+  return id;
+}
+function clearTimeout(id) { const task = timers.get(id); if (task) { window.clearTimeout(task.native); timers.delete(id); } }
+function requestAnimationFrame(fn) {
+  const id = ++nextFrame, frame = { fn, native: null };
+  frames.set(id, frame); scheduleFrame(id, frame);
+  return id;
+}
+function scheduleFrame(id, frame) {
+  frame.native = window.requestAnimationFrame(() => {
+    frame.native = null;
+    if (pausedAt !== null && frame.fn !== loop) return;
+    frames.delete(id); frame.fn(performance.now());
+  });
+}
+function cancelAnimationFrame(id) { const frame = frames.get(id); if (frame) { window.cancelAnimationFrame(frame.native); frames.delete(id); } }
+function pauseGame() {
+  if (pausedAt !== null) return;
+  pausedAt = realPerformance.now();
+  timers.forEach((task) => { window.clearTimeout(task.native); task.remaining = Math.max(0, task.remaining - (performance.now() - task.started)); task.native = null; });
+}
+function resumeGame() {
+  if (pausedAt === null) return;
+  pausedTotal += realPerformance.now() - pausedAt; pausedAt = null;
+  timers.forEach((task, id) => { task.started = performance.now(); task.native = window.setTimeout(() => { timers.delete(id); task.fn(); }, task.remaining); });
+  frames.forEach((frame, id) => { if (frame.native === null) scheduleFrame(id, frame); });
+}
+
 /* ---------- config ---------- */
 const CFG_KEY = 'pon_cfg';
 const cfg = Object.assign({ event: '', lang: 'en', sound: '1', music: '1', voice: '1', motion: 'auto', url: '', proName: '' }, load(CFG_KEY, {}));
@@ -166,10 +204,27 @@ function applyPro(total) {
 applyPro(+cfg.pro || 0);
 
 /* ---------- storage ---------- */
-function load(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }
-function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+function load(k, d) { try { pruneStorage(); const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }
+function save(k, v) { try { pruneStorage(); localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const dayKey = () => 'pon_board_' + today();
+let prunedDay = '';
+function pruneStorage() {
+  try {
+    const day = today();
+    if (prunedDay === day) return;
+    const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 6);
+    const oldest = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, '0')}-${String(cutoff.getDate()).padStart(2, '0')}`;
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i), match = /^(?:pon_board_|pon_stats_)(\d{4})-(\d{2})-(\d{2})$/.exec(key);
+      if (!match) continue;
+      const date = new Date(+match[1], +match[2] - 1, +match[3]);
+      if (date.getFullYear() === +match[1] && date.getMonth() === +match[2] - 1 && date.getDate() === +match[3] && key.slice(-10) < oldest) localStorage.removeItem(key);
+    }
+    prunedDay = day;
+  } catch {}
+}
+pruneStorage();
 /* ---------- event report: what the booth did today (stays on the device) ---------- */
 const statsKey = () => 'pon_stats_' + today();
 const stats = () => Object.assign({ starts: 0, finishes: 0, duels: 0, signed: 0, saved: 0, clips: 0, showcase: 0, durs: [], hours: {} }, load(statsKey(), {}));
@@ -256,11 +311,12 @@ function pollPad(dt) {
 }
 
 /* ---------- flow ---------- */
-let mode = 'solo', players = [], playerIdx = 0, res = null, savedName = '';
+let mode = 'solo', players = [], playerIdx = 0, res = null, savedName = '', runId = 0;
 const newResult = () => ({ reflex: { times: [], avg: 0, ok: 0, pts: 0 }, aim: { hits: 0, shots: 0, acc: 0, bulls: 0, gold: 0, pts: 0 }, mem: { best: 0, pts: 0 }, fin: { hits: 0, traps: 0, pts: 0 }, total: 0 });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function attract() {
+  runId++;
   mode = 'solo'; players = []; playerIdx = 0;
   renderBoard(); show('s-attract');
   A().screen({ title: 'PRO OR NOT?', sub: cfg.event || t('chip') });
@@ -300,6 +356,7 @@ function demoHTML(n) {
 }
 function intro(n) {
   return new Promise((done) => {
+    const id = runId;
     show('s-intro');
     $('#countdown').classList.remove('on');
     $('#intro-step').textContent = (mode === 'duel' ? t('player', playerIdx + 1) + ' · ' : '') + t('stepOf', n);
@@ -313,10 +370,10 @@ function intro(n) {
     FX.music('menu'); FX.say('r' + n, { pri: 2, delay: 0.3 });
     let started = false;
     const go = async () => {
-      if (started) return; started = true; handler = null;
+      if (started || id !== runId || current !== 's-intro') return; started = true; handler = null;
       const cd = $('#countdown'), num = $('#count-num'); cd.classList.add('on');
       FX.stopVoice();
-      for (let c = 3; c > 0; c--) { num.textContent = c; num.style.animation = 'none'; void num.offsetWidth; num.style.animation = ''; FX.sfx('tick'); FX.say('c' + c, { pri: 3 }); await sleep(750); }
+      for (let c = 3; c > 0; c--) { num.textContent = c; num.style.animation = 'none'; void num.offsetWidth; num.style.animation = ''; FX.sfx('tick'); FX.say('c' + c, { pri: 3 }); await sleep(750); if (id !== runId) return; }
       FX.sfx('horn'); FX.say('go', { pri: 3 });
       cd.classList.remove('on'); done();
     };
@@ -326,6 +383,7 @@ function intro(n) {
 }
 function handOver() {
   return new Promise((done) => {
+    const id = runId;
     show('s-intro');
     $('#countdown').classList.remove('on');
     $('#intro-step').textContent = t('player', 2);
@@ -335,7 +393,7 @@ function handOver() {
     $('#intro-rules').innerHTML = '';
     $('#intro-demo').innerHTML = `<div class="demo-step"><div class="demo-box">${ICON.hand}</div><p><b>${t('player', 2)}</b></p></div>`;
     $('#btn-ready span').textContent = t('go2');
-    const go = () => { handler = null; done(); };
+    const go = () => { if (id !== runId || current !== 's-intro') return; handler = null; done(); };
     $('#btn-ready').onclick = go; handler = (k) => { if (k === 'confirm') go(); };
   });
 }
@@ -648,7 +706,7 @@ function roundAim() {
     window.__ponTargets = () => { const r = cv.getBoundingClientRect(), now = gt; return targets.filter((tg) => !tg.downAt && flipOf(tg, now) >= 0.9 && tg.x > 0 && tg.x < C.W).map((tg) => { const c = center(tg); return { x: r.left + c.x, y: r.top + c.y, gold: !!tg.gold }; }); };
     const frame = (raw) => {
       if (!running) return;
-      const dr = Math.min(50, raw - last), dt = dr * FX.timeScale(raw); last = raw; gt += dt; rt += dr; const now = gt;
+      const dr = Math.min(50, raw - last), dt = dr * FX.timeScale(realPerformance.now()); last = raw; gt += dt; rt += dr; const now = gt;
       // the round clock runs in real time: slow motion slows the targets, never the countdown
       const el = rt, left = ROUND.aimTime - el, f = clamp(el / ROUND.aimTime, 0, 1);
       setBar(left / ROUND.aimTime);
@@ -850,7 +908,7 @@ function roundFinal() {
     };
     const frame = (raw) => {
       if (!running) return;
-      const dr = Math.min(50, raw - last), dt = dr * FX.timeScale(raw); last = raw; gt += dt; rt += dr; const now = gt;
+      const dr = Math.min(50, raw - last), dt = dr * FX.timeScale(realPerformance.now()); last = raw; gt += dt; rt += dr; const now = gt;
       const el = rt, left = ROUND.finTime - el, f = clamp(el / ROUND.finTime, 0, 1);
       setBar(left / ROUND.finTime);
       if (left < 3500 && !saidLast) { saidLast = true; toast(t('lastSecs'), 'gold'); FX.say('last', { pri: 3 }); }
@@ -1079,6 +1137,8 @@ function renderBoard() {
 /* ---------- operator panel ---------- */
 let opReturn = null;
 function openOp() {
+  if (current === 's-op') return;
+  pauseGame();
   opReturn = current; const prevHandler = handler; handler = null;
   $('#op-event').value = cfg.event; $('#op-lang').value = cfg.lang; $('#op-sound').value = cfg.sound; $('#op-url').value = cfg.url; $('#op-pro').value = cfg.pro || ''; $('#op-proname').value = cfg.proName || ''; $('#op-music').value = cfg.music || '1'; $('#op-voice').value = cfg.voice || '1'; $('#op-motion').value = cfg.motion;
   const b = board();
@@ -1091,7 +1151,8 @@ function openOp() {
     if (cfg.sound !== '1' || cfg.music === '0') FX.musicOff(0.2); if (cfg.sound !== '1' || cfg.voice === '0') FX.stopVoice(); FX.preloadVoice();
     cfg.pro = String(Math.max(0, parseInt($('#op-pro').value, 10) || 0) || ''); applyPro(+cfg.pro || 0);
     save(CFG_KEY, cfg); applyI18n();
-    if (opReturn === 's-attract' || !prevHandler) attract(); else { show(opReturn); handler = prevHandler; }
+    if (opReturn === 's-attract') attract(); else { show(opReturn); handler = prevHandler; }
+    lastInput = performance.now(); resumeGame();
   };
 }
 $('#op-reset').onclick = () => { if (confirm('¿Borrar el ranking de hoy? / Delete today\'s ranking?')) { save(dayKey(), []); save(statsKey(), {}); try { localStorage.removeItem(hlKey()); } catch {} $('#op-stats').textContent = 'OK.'; $('#op-report').innerHTML = reportHTML(); } };
@@ -1158,7 +1219,7 @@ document.addEventListener('contextmenu', (e) => e.preventDefault());
 let lastFrame = performance.now();
 function loop(now) {
   pollPad(now - lastFrame); lastFrame = now;
-  if ((current === 's-results' || current === 's-duel' || current === 's-signed') && now - lastInput > 40000) attract();
+  if ((current === 's-intro' || current === 's-results' || current === 's-duel' || current === 's-signed') && now - lastInput > 40000) attract();
   if (current === 's-attract' && !sc.on && now - lastInput > 15000 && now - sc.lastEnd > 15000) startShowcase();
   requestAnimationFrame(loop);
 }
