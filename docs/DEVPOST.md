@@ -1,6 +1,6 @@
 # Devpost submission text
 
-> Category 3 — Event Mini Game. Fields marked **TODO** are filled in once the JetBrains part and the playtest are done.
+> Category 3 — Event Mini Game. The one **TODO** left is the playtest result.
 
 ## Tagline
 Try out for Cloud9 in 90 seconds: beat the pro, get signed, and walk away with a clip of your best shots.
@@ -67,10 +67,15 @@ Plain HTML, CSS and JavaScript, bundled into one offline file by a small Python 
 synthesized with the Web Audio API (music, effects, crowd, arena reverb); only the announcer lines are short
 pre-rendered clips. The social clip is drawn on a canvas and recorded with `MediaRecorder`.
 
-**JetBrains tools — TODO:**
-- **WebStorm:** _what it was used for (project, run configurations, debugger, inspections…)_
-- **Junie / JetBrains Air:** _which features were built or reviewed with the agent_
-- Evidence: the `.idea` and `.junie` folders are committed to the repository.
+**JetBrains tools:**
+- **WebStorm** is the project home: the repository is opened, edited, reviewed and committed there
+  (project settings in `.idea/`).
+- **Junie inside WebStorm (via JetBrains Air, AI Ultimate)** built two features from one-sentence requests:
+  English by default with a "Built with JetBrains WebStorm + Junie" credit (`df4c9ff`), and a reduced-motion
+  mode for sensitive visitors with an operator switch (`2f4460a`, five files, asking before every command).
+  It also reviewed the build for booth risks and found three, with file and line. Screenshots and the full
+  story are in `AI_SHOWCASE.md`.
+- **Claude Code** in the terminal built most of the first versions and runs the automated playthroughs.
 
 ## Challenges
 - Making four different skills understandable without words.
