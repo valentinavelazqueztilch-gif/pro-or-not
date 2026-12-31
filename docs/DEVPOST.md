@@ -73,8 +73,8 @@ pre-rendered clips. The social clip is drawn on a canvas and recorded with `Medi
 - **Junie inside WebStorm (via JetBrains Air, AI Ultimate)** built two features from one-sentence requests:
   English by default with a "Built with JetBrains WebStorm + Junie" credit (`df4c9ff`), and a reduced-motion
   mode for sensitive visitors with an operator switch (`2f4460a`, five files, asking before every command).
-  It also reviewed the build for booth risks and found three, with file and line. Screenshots and the full
-  story are in `AI_SHOWCASE.md`.
+  It also reviewed the build for booth risks, found three with file and line, then fixed them with a test
+  for each and ran the tests inside WebStorm (`8df120b`). Screenshots and the full story are in `AI_SHOWCASE.md`.
 - **Claude Code** in the terminal built most of the first versions and runs the automated playthroughs.
 
 ## Challenges

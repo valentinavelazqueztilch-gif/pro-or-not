@@ -55,6 +55,16 @@ found three real risks, with file and line:
 
 ![Junie's review of the booth build](docs/img/junie-4-review.png)
 
+**4. Then Junie fixed them.** In a new session I gave it the three risks. It split the work (it started a
+subagent for the storage part), made idle tutorials return to the attract screen, paused the game clock,
+timers and frames while the operator panel is open, and kept only the last 7 days of data. It wrote one
+test per fix. With no Node.js installed on Windows, it found the Node bundled with Playwright and ran its
+tests with it inside WebStorm: all passing. I then re-ran them, played full phone and booth runs, and checked
+the idle reset and the panel pause in a real browser. Commit `8df120b`.
+
+![Junie runs its own tests](docs/img/junie-5-runs-tests.png)
+![Three fixes, three tests, all passing](docs/img/junie-6-fixes.png)
+
 ## Where AI did the heavy lifting
 - **Calibration with simulated players.** A script plays the whole game as rookie, casual and pro-level
   bots to set an honest pro benchmark, instead of guessing a number (`tests/calibrate.py`).
