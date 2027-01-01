@@ -53,6 +53,8 @@ FX.config({ sound: () => cfg.sound === '1', music: () => cfg.music !== '0', voic
 function syncMotion() { document.body.dataset.reducedMotion = String(FX.reduce()); }
 syncMotion();
 try { const mq = matchMedia('(prefers-reduced-motion: reduce)'); if (mq.addEventListener) mq.addEventListener('change', syncMotion); else if (mq.addListener) mq.addListener(syncMotion); } catch {}
+const cleanName = (v) => String(v || '').replace(/[<>&"'`=\\/]/g, '').trim().slice(0, 18);
+cfg.proName = cleanName(cfg.proName);
 const proLabel = () => cfg.proName || 'PRO';
 
 /* ---------- icons ---------- */
@@ -1069,7 +1071,7 @@ function renderQR() {
 }
 function openCard(a) {
   const [n, s, ra, rp, ah, ap, mb, mp, e, d, l, fh, fp, pt, hw, pn] = a;
-  if (pn) cfg.proName = pn;
+  if (pn) cfg.proName = cleanName(pn);
   if (l && T[l]) cfg.lang = l;
   applyPro(+pt || 0);
   applyI18n();
@@ -1147,7 +1149,7 @@ function openOp() {
   show('s-op');
   $('#op-close').onclick = () => {
     cfg.event = $('#op-event').value.trim(); cfg.lang = $('#op-lang').value; cfg.sound = $('#op-sound').value; cfg.url = $('#op-url').value.trim();
-    cfg.proName = $('#op-proname').value.trim().slice(0, 18); cfg.music = $('#op-music').value; cfg.voice = $('#op-voice').value; cfg.motion = $('#op-motion').value; syncMotion();
+    cfg.proName = cleanName($('#op-proname').value); cfg.music = $('#op-music').value; cfg.voice = $('#op-voice').value; cfg.motion = $('#op-motion').value; syncMotion();
     if (cfg.sound !== '1' || cfg.music === '0') FX.musicOff(0.2); if (cfg.sound !== '1' || cfg.voice === '0') FX.stopVoice(); FX.preloadVoice();
     cfg.pro = String(Math.max(0, parseInt($('#op-pro').value, 10) || 0) || ''); applyPro(+cfg.pro || 0);
     save(CFG_KEY, cfg); applyI18n();

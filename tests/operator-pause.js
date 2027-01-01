@@ -46,6 +46,7 @@ vm.runInNewContext(`
   function board() { return []; } function reportHTML() { return ''; }
   function show(id) { current = id; } function attract() { current = 's-attract'; }
   function syncMotion() {} function applyPro() {} function save() {} function applyI18n() {}
+  const cleanName = (v) => String(v || '').trim().slice(0, 18);
   const CFG_KEY = 'cfg', FX = {musicOff() {}, stopVoice() {}, preloadVoice() {}};
   ${operator}
   globalThis.test = {openOp, close: () => $('#op-close').onclick(), state: () => ({current, handler, paused, lastInput})};
